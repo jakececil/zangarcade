@@ -25,9 +25,9 @@ export function trashland(k,neighbor){
  animate(water,t=>water.material.uniforms.t.value=t,125);
  for(let i=0;i<5;i++){
    const a=i*2*P/5;
-   const wall=group(Math.sin(a)*53,0,-50+Math.cos(a)*53,P+a,r);
+   const wall=group(Math.sin(a)*100,0,-50+Math.cos(a)*100,P+a,r);
    if(i!==0){
-     const horizon=picture(wall,0,6,0,79,27,'./art/district-trashland.webp');
+     const horizon=picture(wall,0,6,0,148,36,'./art/district-trashland.webp');
      horizon.material.transparent=true;
      horizon.material.depthWrite=false;
      horizon.material.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= 1. - smoothstep(.44,.76,vMapUv.y);')};
@@ -66,8 +66,8 @@ export function trashland(k,neighbor){
  pod(9,-40,0,.8,'#64a998',17);
  for(let i=0;i<16;i++){
    const x=-47+i*6.3;
-   if(i%3===0)pod(x,-77-roll()*5,-1,roll(),i%2?rust:gold,i+16);
-   for(let j=0;j<3;j++)rock(r,x+roll()*4,-1.2,-90-roll()*7,8,1.4+roll()*6,7,j%2?'#6c6662':'#7c7850');
+   if(i%3===0)pod(x,-100-roll()*5,-1,roll(),i%2?rust:gold,i+16);
+   for(let j=0;j<3;j++)rock(r,x+roll()*4,-1.2,-103-roll()*7,8,1.4+roll()*6,7,j%2?'#6c6662':'#7c7850');
  }
  for(let i=0;i<22;i++){
    const x=-32+i*3,z=-29.91;
@@ -93,7 +93,7 @@ export function trashland(k,neighbor){
  const bales=mat(new T.MeshStandardMaterial({map:k.texture('./art/landfill/bale.webp'),color:'#eab993'}));
  bales.map.colorSpace=T.SRGBColorSpace;
  box(crane,11.52,3.72,1,1.77,1.52,1.6,bales);
- for(let i=0;i<19;i++)box(r,-34+roll(),.69+1.38*Math.floor(i/7),-31-i%7*1.54,1.8,1.37,1.5,bales);
+ for(let i=0;i<19;i++)box(r,-39+roll(),.69+1.38*Math.floor(i/7),-40-i%7*1.54,1.8,1.37,1.5,bales);
  for(let i=0;i<12;i++){
    const x=-18+.41*i;
    cyl(r,x,1.47,-40.85,.26,3.15,i%3?rust:green,10);
@@ -115,7 +115,7 @@ export function trashland(k,neighbor){
      line(p,[dx*2.52,h*.85,dz*2.45],[dx*2.52,h*.47-roll(),dz*2.45],.068,'#78914e');
    }
  }
- for(const [x,z] of [[-15,-49],[-8,-54],[5,-52],[15,-44],[12,-64],[19,-69],[35,-56],[33,-46],[-36,-55],[-18,-65],[-7,-72],[3,-74],[26,-73],[-19,-53],[8,-44],[39,-66],[-13,-72],[-36,-69]])tree(x,z,5+roll()*6);
+ for(const [x,z] of [[-15,-49],[-8,-54],[5,-52],[15,-44],[12,-64],[19,-69],[35,-52],[33,-46],[-36,-55],[-18,-65],[-5,-72],[3,-74],[26,-73],[-19,-53],[8,-44],[39,-66],[-17,-72],[-36,-69]])tree(x,z,5+roll()*6);
  for(let i=0;i<245;i++){
    const x=roll()*74-37,z=-44-roll()*30;
    const p=group(x,-.828,z,roll()*P,r);
@@ -124,7 +124,7 @@ export function trashland(k,neighbor){
  }
  for(let i=0;i<156;i++){
    const x=roll()*72-36,z=-43-roll()*28;
-   if((x>-6&&x<10&&z<-54&&z>-68)||(x>18&&x<33&&z<-51&&z>-66)||(x<-19&&x>-33&&z<-56&&z>-67)||Math.abs(z+60)<2.5||Math.abs(z+48)<2.8||Math.abs(x+2)<3||Math.abs(Math.abs(x)-27)<3.9)continue;
+   if((x>-6&&x<10&&z<-54&&z>-68)||(x>18&&x<33&&z<-51&&z>-66)||(x<-19&&x>-33&&z<-56&&z>-67)||Math.abs(z+60)<2.5||Math.abs(z+48)<2.8||(z<-61&&x>-15&&x<-6)||(x>30&&z<-54&&z>-64)||Math.abs(x+2)<3||Math.abs(Math.abs(x)-27)<3.9)continue;
    for(let j=0;j<13;j++){
      const dx=x+roll()*1.68,dz=z+roll(),h=roll()*1.8+.43;
      line(r,[dx,-.97,dz],[dx+roll()*.39,h-.85,dz],.097,j%2?moss:'#baba5c',5,.02);

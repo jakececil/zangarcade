@@ -1,6 +1,7 @@
-import { createRoom } from './room.js?v=walk1';
-import { drawMap } from './field-map.js?v=walk1';
-import { streetIds } from './street-games.js?v=walk1';
+import { createRoom } from './room.js?v=blocks2';
+import { excursions } from './district-layout.js?v=blocks2';
+import { drawMap, mapStop } from './field-map.js?v=blocks2';
+import { streetIds } from './street-games.js?v=blocks2';
 import { HOME } from './guts.js?v=apartment1';
 import { HANDHELD_RETURN_BUTTON, stick, watchGamepad } from './gamepads.js?v=af46a223244a';
 
@@ -261,7 +262,26 @@ function openDirectory() {
   directoryList.replaceChildren();
   const canvasMap=document.getElementById('field-map');
   const data=room.mapData(),ordered=[...games.values()];
-  const show=id=>drawMap(canvasMap,data,discovered,ordered,id);
+  const status=document.getElementById('map-stop');
+  const show=id=>{
+    drawMap(canvasMap,data,discovered,ordered,id);
+    status.textContent=games.get(id)?.title??excursions[id]?.[0]??(id==='home'?'Apartment 604':'Choose a stop');
+  };
+  const links=new Map();
+  canvasMap.onpointermove=event=>{
+    if(event.pointerType!=='mouse')return;
+    const id=mapStop(canvasMap,data,event);
+    canvasMap.style.cursor=id?'pointer':'default';
+    show(id);
+  };
+  canvasMap.onclick=event=>{
+    const id=mapStop(canvasMap,data,event);
+    if(!id)return;
+    const button=links.get(id);
+    button?.focus();
+    button?.scrollIntoView({block:'nearest'});
+    show(id);
+  };
   show(exhibit?.id);
   function addEntry(label, selected, choose, id) {
     const item = document.createElement('li');
@@ -279,6 +299,7 @@ function openDirectory() {
     });
     item.append(button);
     directoryList.append(item);
+    if(id)links.set(id,button);
   }
   for (const option of directory.options) {
     if(!option.value)continue;
@@ -772,6 +793,7 @@ try {
   const entries = (await response.json()).games.filter(game => game.status === 'verified' && game.platform === 'GBA');
   directory.add(new Option(HOME.title, HOME.id));
   for(const [id,name] of [['market','Enamel Market'],['trashland','Trashland'],['swamp','Swamp docks'],['gut-punch','Gut Punch'],['depths','Lower Works']]) directory.add(new Option(name,id));
+  for(const [id,[name]] of Object.entries(excursions))directory.add(new Option(name,id));
   for (const game of entries) {
     games.set(game.id, game);
     directory.add(new Option(game.title, game.id));

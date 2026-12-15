@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createFieldPlayerControls } from './field-player-controls.js?v=294a7615efd7';
-import { museumGeometry } from './museum-geometry.js?v=walk1';
-import { arrivals, canWalkDistrict, cellAt, crossingPortal, levelAt } from './district-layout.js?v=walk1';
+import { museumGeometry } from './museum-geometry.js?v=blocks2';
+import { arrivals, canWalkDistrict, cellAt, crossingPortal, levelAt } from './district-layout.js?v=blocks2';
 import { HOME, buildGuts, mazeWalls, roomProfile } from './guts.js?v=apartment1';
 import { apartmentBlockers, seatEye, seatTarget, shelf, tvScreen } from './apartment.js?v=1';
 import { loadCartridgeAsset } from './cartridge-assets.js';

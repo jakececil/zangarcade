@@ -1,4 +1,5 @@
-import {floorAt} from './district-layout.js?v=walk1';
+import {fitMachine} from './machine-shop.js?v=blocks2';
+import {floorAt} from './district-layout.js?v=blocks2';
 import {loadCartridgeAsset} from './cartridge-assets.js';
 
 // Face the incoming visitor. A route lists actual foot switches in order.
@@ -7,19 +8,19 @@ const venues=[
  ['sugar-drum',-5,1,1,'Stop the sugar drums','A solo sundae comes with two spoons. The second is for tomorrow.',[.3,.69,.5]],
  ['little-company',5,1,-1,'Deliver three orders','Unit 604 orders one dinner and two doorbells. Ring neither.',[[8,4],[11,8],[8.7,10]]],
  ['the-weather-engine',0,-10,0,'Balance the steam','Down here you can rent a rainbow. Up there they ration rain.',[.65,.35]],
- ['cats-cradle',-12,-14,0,'Weave the threads','The last fitting room big enough for two was split for profit.',[[-14,-10],[-10,-7],[-13,-4]]],
+ ['cats-cradle',-47,-15,0,'Weave the threads','The last fitting room big enough for two was split for profit.',[[-45,-12],[-49,-8],[-45,-6]]],
  ['parasol',-27,-13,0,'Walk the shade','Shade by the minute. The sun belongs to our parent company.',[[-24,-10],[-28,-6],[-23,-3]]],
  ['blamball',25,-13,0,'Sink two free throws','The Moth Club posts your ranking on your apartment window.',[.5,.65]],
  ['triple-giblet',13,1,0,'Bounce across the marks','Sprango gets paid by the bruise.',[[15,3],[18,7],[20,3]]],
  ['jumbo-mini-golf',28,9,2,'Set putt power','Contract 18. The last hole returns your ball to orbit.',[.26,.57,.78]],
  ['trashland-pinball',-21,-40,0,'Prime the plunger','The left flipper was a doorbell. A whole family lived behind it.',[.32,.76]],
  ['garden-song',-7,-40,0,'Play the root organ','These pipes grew towards the noise from the apartments.',[[-10,-37],[-6,-34],[-3,-37],[-10,-37]]],
- ['riverbed',24,-40,0,'Lead the fry upstream','A warm current runs uphill from the Works.',[[27,-36],[23,-33],[20,-37]]],
+ ['riverbed',61,-72,0,'Lead the fry upstream','A warm current runs uphill from the Works.',[[62,-68],[57,-63],[54,-69]]],
  ['lighthouse-keeper',-27,-64,0,'Catch the beam','That lamp was a scanner at the old checkout. It still counts boats.',[.75,.25]],
  ['gongfrog',2,-64,0,'Open Express, then strike the gong','A pearl for the gate. A second for the frog. Don’t wake the axolotl.',[.7,.48]],
  ['swamp-rocket',29,-61,0,'Run the buoy circuit','This hull was a bath. We kept the plug for emergencies.',[[26,-56],[21.5,-58],[23,-62],[28,-63]],11],
- ['undergrowth-advance',-22,52,2,'Follow the moth','Keep to the lamps. The roots think a still visitor is furniture.',[[-24,48],[-19,44],[-24,40]]],
- ['gut-punch-specimen-run',20,51,2,'Seal the sample','Seal it while it sleeps. You can hear it rehearsing your voice.',[.49,.27,.71]],
+ ['undergrowth-advance',-48,36,0,'Follow the moth','Keep to the lamps. The roots think a still visitor is furniture.',[[-45,39],[-51,43],[-54,39]]],
+ ['gut-punch-specimen-run',40,36,0,'Seal the sample','Seal it while it sleeps. You can hear it rehearsing your voice.',[.49,.27,.71]],
  ['gut-punch-lower-management',0,78,2,'Clock in five keepers','They stopped hiring managers. Now we grow one per shift.',[[-7,75],[-12,71],[0,69],[11,71],[7,75]]]
 ];
 export const streetIds=new Set(venues.map(v=>v[0]));
@@ -30,8 +31,8 @@ export function streetGames(k,games){
  let found=new Set(),active,seconds=0,lastPad,disposed=false;
  const hits=new Map();
  k.shot=id=>seconds-(hits.get(id)??-10);
- function resident(x,y,z,name,speech,verb='Talk to '){
-   residents.push({id:'talk:'+residents.length,point:V(x,y,z),label:verb+name,speech:name+'  /  '+speech});
+ function resident(x,y,z,name,speech,verb='Talk to ',trigger){
+   residents.push({id:'talk:'+residents.length,point:V(x,y,z),label:verb+name,trigger,speech:name+'  /  '+speech});
  }
  for(const [id,x,z,quarter,task,lore,pattern,limit] of venues){
    const game=games.find(g=>g.id===id);
@@ -41,8 +42,9 @@ export function streetGames(k,games){
    const tint=game.shellColors.top, body=game.shellColors.plastic;
    const route=Array.isArray(pattern[0]),point=V(x+sx*.54,y+1.25,z+sz*.54);
    const s={id,game,limit,task,lore,pattern,route,point,p,x,y,z,yaw,step:0,ready:false,lights:[],pads:[],
-     arrival:id==='gongfrog'?[.2,-55.8,-.165,.115]:id==='swamp-rocket'?[25.2,-53.8,-.46,.006]:[x+sx*4.4,z+sz*4.4,yaw,-.06]};
+     arrival:id==='gongfrog'?[.2,-55.8,-.165,.115]:id==='swamp-rocket'?[25.2,-53.8,-.46,.006]:[x+sx*4.4,z+sz*4.4,yaw,.046]};
    sites.push(s);
+   fitMachine(k,s,pin);
    block(x,z,1.26,1.26);
    if(pin)block(x,z+.88,1.2,1.25);
    pool(p,0,0,.25,3.2,2.6);
@@ -151,7 +153,7 @@ export function streetGames(k,games){
     'Hit the green zone when the white line crosses it.';
  function use(id){
    const local=residents.find(r=>r.id===id);
-   if(local)return {text:local.speech};
+   if(local)return local.trigger?.()??{text:local.speech};
    const s=sites.find(s=>id==='play:'+s.id);
    if(!s)return;
    if(found.has(s.id))return {inspect:s.game};

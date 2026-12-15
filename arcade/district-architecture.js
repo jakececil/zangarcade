@@ -1,10 +1,12 @@
 import * as T from './vendor/three.module.js';
-import {districts,districtDoors,edges,levelAt,floorAt} from './district-layout.js?v=walk1';
-import {streetKit} from './street-kit.js?v=walk1';
-import {streetGames} from './street-games.js?v=walk1';
-import {enamelMarket} from './market.js?v=walk1';
-import {trashland} from './trashland.js?v=walk1';
-import {gutPunch} from './works.js?v=walk1';
+import {districts,districtDoors,edges,levelAt,floorAt} from './district-layout.js?v=blocks2';
+import {streetKit} from './street-kit.js?v=blocks2';
+import {streetGames} from './street-games.js?v=blocks2';
+import {enamelMarket} from './market.js?v=blocks2';
+import {trashland} from './trashland.js?v=blocks2';
+import {tidalIslands} from './tidal-islands.js?v=blocks2';
+import {nightLife} from './night-life.js?v=blocks2';
+import {gutPunch} from './works.js?v=blocks2';
 
 export function buildDistrict({world,games,texture,geometry}) {
   const k=streetKit(world,texture,geometry);
@@ -45,25 +47,18 @@ export function buildDistrict({world,games,texture,geometry}) {
     const w=c.x1-c.x0,d=c.z1-c.z0,h=c.south-c.north,len=Math.hypot(h,d);
     const low=['gut','drop','deep'].includes(c.style),wood=c.style==='dock';
     const base=group(x,y,z);base.rotation.x=-Math.atan2(h,d);
-    const tile=texture('./art/landfill/concrete.webp');
+    const tile=texture('./art/'+(wood?'replast':low?'cast-charcoal':c.style==='yard'?'landfill/concrete':'terrazzo')+'.webp');
     const g=geom(new T.PlaneGeometry(w,len));
     const uv=g.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/3.5,uv.getY(i)*len/3.5);
-    const floor=new T.Mesh(g,mat(new T.MeshStandardMaterial({color:low?'#64798d':c.style==='yard'?'#e0c4a2':'#8885a5',
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Math.max(1,Math.round(w/3.3)),uv.getY(i)*Math.max(1,Math.round(len/3.3)));
+    const floor=new T.Mesh(g,mat(new T.MeshStandardMaterial({color:low?'#7da9c2':c.style==='yard'?'#d7cab1':wood?'#e3c6a4':'#c6bbdc',
       map:tile,bumpMap:tile,bumpScale:.012,roughness:low?.24:.4,metalness:.19})));
     floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;base.add(floor);
-    box(base,0,-.22,0,w,.42,len,low?'#232036':'#46354b');
+    box(base,0,-.23,0,w,.42,len,low?'#232036':'#46354b');
     if(wood){
-      const count=Math.ceil(len/.41);
-      for(let i=0;i<count;i++){
-        const p=-len/2+(i+.5)*len/count;
-        for(let j=0;j<Math.ceil(w/4);j++) {
-          const width=w/Math.ceil(w/4);
-          box(base,-w/2+(j+.5)*width,-.012,p,width-.024,.064,len/count-.025,
-            ['#99765c','#b18566','#997260','#94674f','#7a6860','#708b88'][Math.floor(roll()*6)]);
-        }
-      }
-    }else{
+      for(let i=-len/2+.55;i<len/2;i+=2.5)
+        box(base,0,-.33,i,w+.09,.32,.28,'#476655');
+    }else if(low){
       for(let i=-w/2+1.5;i<w/2;i+=1.5)box(base,i,.002,0,.017,.004,len,'#3a3244');
       for(let i=-len/2+1.5;i<len/2;i+=1.5)box(base,0,.002,i,w,.004,.018,'#383442');
     }
@@ -91,6 +86,10 @@ export function buildDistrict({world,games,texture,geometry}) {
       if(low || c.style==='city'|| c.style==='rise'){
         const tall=low?(h?6:10):c.style==='rise'?2.7:6.6;
         box(p,0,tall/2-.15,-.24,L+.15,tall+.38,.48,low?'~#663145':c.style==='rise'?'~#ab7260':'~#50405c');
+        if(L>1.6){
+          const ny=Math.max(1,Math.round(tall/3.6));
+          k.skin(p,0,tall*.5,.012,L,tall,low?'septum':'grille',Math.max(1,Math.round(L/3.55)),ny,low?'#97697e':'#d4d1df');
+        }
         box(p,0,.15,.04,L,.26,.13,'#241f35');
         box(p,0,tall-.2,.02,L,.096,.08,low?'!#ec7f96':'!#ff9b5a');
         for(let i=-L/2+.4;i<L/2;i+=3.3){
@@ -153,7 +152,9 @@ export function buildDistrict({world,games,texture,geometry}) {
   ])street.resident(12+i*1.82,1.33,-5.44,name,text,'Sample ');
   enamelMarket(k,neighbor);
   trashland(k,neighbor);
-  gutPunch(k,neighbor);
+  gutPunch(k,neighbor,street);
+  nightLife(k,neighbor,street);
+  tidalIslands(k,neighbor,street);
   k.batch();
   let lastHint,shadowZone;
   const dusk=new T.Color('#ba8293'),haze=new T.Color('#f5be91'),dark=new T.Color('#112a37');
@@ -166,11 +167,11 @@ export function buildDistrict({world,games,texture,geometry}) {
     skyColor.copy(fog.color);
     sky.visible=deep<.94;sky.position.copy(camera.position);
     sun.intensity=2.05+1.15*out-deep*1.87;
-    ambient.intensity=1.54+.1*out-.36*deep;
+    ambient.intensity=1.61+.1*out-.07*deep;
     ambient.color.copy(tint).lerp(cold,deep);
-    const zone=z<-24?-49:z>59?70:z>20?43:0;
+    const cx=Math.round(camera.position.x/33)*33,cz=Math.round(z/30)*30,zone=cx+'/'+cz;
     if(zone!==shadowZone){
-      shadowZone=zone;sun.target.position.set(0,deep?-8:0,zone);sun.position.set(-32,48,zone-23);
+      shadowZone=zone;sun.target.position.set(cx,y-1.62,cz);sun.position.set(cx-32,48,cz-23);
       sun.shadow.needsUpdate=true;
     }
   }

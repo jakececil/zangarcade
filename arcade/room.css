@@ -168,13 +168,15 @@ body[data-mode='play'] .room-identity span, body[data-mode='saving'] .room-ident
 }
 
 /* Pocket map. Numbering follows the catalog and carries over to the stop list. */
-#directory-dialog {width:min(750px,96vw);max-height:94dvh;padding:18px;background:#0c1b23;}
+#directory-dialog {width:min(976px,96vw);max-height:94dvh;padding:18px;background:#0c1b23;}
 #directory-dialog .inventory-top {margin-bottom:12px}
-.map-body {display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1fr);gap:18px;height:min(72dvh,604px)}
+.map-body {display:grid;grid-template-columns:minmax(0, 1.28fr) minmax(0,1fr);gap:18px;height:min(78dvh,760px)}
 .map-paper,.map-list {min-height:0;display:flex;flex-direction:column}
 .map-paper {align-items:center;justify-content:center;background:#0a191f;border:1px solid #ffffff20;overflow:hidden}
-#field-map {width:100%;height:calc(100% - 30px);object-fit:contain}
+#map-stop {color:#ffcd8e;font:700 14px system-ui;min-height:21px;text-align:center}
+#field-map {width:100%;height:calc(100% - 52px);object-fit:contain;min-height:0}
 .map-paper div {font:600 12px system-ui;color:#76f1ef;text-align:center}
+.map-paper b {color:#ffb653}
 .map-paper span,.map-list .found {color:var(--lime)}
 .map-list strong {color:#ffd68c;text-transform:uppercase;font:700 12px system-ui;letter-spacing:.14em}
 #directory-list {overflow:auto;overscroll-behavior:contain;padding:3px;margin:9px 0 0}
@@ -191,7 +193,10 @@ body[data-district] .interaction {font-size:15px;font-weight:650;background:#0a2
 @media(max-width:560px){
   #directory-dialog {padding:10px}
   #directory-dialog h2 {font-size:19px}
-  .map-body {gap:8px;grid-template-columns:1fr 1fr}
+  .map-body {gap:8px;grid-template-columns:1fr;grid-template-rows:1.55fr 1fr;height:78dvh}
+  #map-stop {font-size:12px}
+  #directory-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #directory-list button{height:100%}
   #directory-list button {font-size:12px;padding:4px 7px;min-height:44px}
   .map-paper div {font-size:9px}
   .entrance {padding:16px;justify-items:center}

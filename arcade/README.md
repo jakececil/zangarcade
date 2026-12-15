@@ -16,13 +16,17 @@ The couch and television use four-view Hunyuan3D-2mv meshes with Blender-baked s
 
 Discovered cartridges persist under `zang-arcade:<site-path>:museum-collection-v1`. Bring them to the living-room shelf and use **Box new cartridges**. Once stored, face an individual box and interact to pull it out and load its title into your portable selection. Earlier visitors keep their last selected cartridge, and a saved Kingfisher catch also preserves discovery. Undergrowth Advance uses a translucent amber shell with a visible board and contacts.
 
-## A route through the neighborhood
+## Three neighborhoods
 
-1. **ZANG, 0 m.** From apartment 604, follow the pink and blue parcel lanes. Buy a minute of quiet from a vending machine, find the ranked noodle booths and detour through the ZONK exchange or Moth Club. Both streets lead uphill.
-2. **Trashland, +3.5 m.** Follow the western rise to the crane and the Landfill lift. The root organ leads to Lily Court. From the frog, turn east over the Dogleg for the timed Swamp Rocket circuit. The crosswalk between the two boardwalks is a shortcut. Return down either freight ramp.
-3. **Gut Punch, −9 m and −12 m.** Two intakes on the apartment side descend to the nursery and dispatch tanks around a living pump. The old Kingfisher observatory is on the south wall. Both lower tunnels reach the five-keeper shift in Lower Management. Circle back through the other intake.
+The pocket map covers 109 connected sections. Select a number or a gold diamond to find it in the travel list, then select the name to go there. You can still play all twenty games from the shelf. The amber outline follows the selected destination.
 
-Direct links accept `?room=home`, `?room=market`, `?room=trashland`, `?room=swamp`, `?room=gut-punch`, `?room=depths` or a catalog ID such as `?room=gongfrog`. The old works link still reaches Gut Punch.
+**ZANG, 0 m.** Step outside 604 and follow the parcel lanes. The first side street after the two shops leads west to Spin Cycle. Pass the laundry drums and the Eight Minute Hotel to descend straight to Molt Ward. East of Moth Club, the Night Orchard and Steam Club hide a second path into Respiration.
+
+**Trashland, +3.5 m.** Four slopes rise to the water. Find the sorting works at the crane, or cross west to the radio stack and tune the mixing desk. Bell Rope branches off Bottle Bridge towards Nest Island. From the eastern fish market walk through the Bottle Garden and take Glasshouse Hill back into ZANG.
+
+**Gut Punch, −9 m, −12 m and −16 m.** Two inner intakes flank the nursery and the living pump. Scan a tank's nameplate to read its record. Follow the western ribs to sound seven pipes in Choir Pit, or head east to Double Iris. Below Lower Management, pass through Internal Mail and choose either descent. The Hymn and Echo Passage connect the chapel and the Quiet Engine.
+
+The twelve new optional stops are available with `?room=` followed by `laundry`, `hotel`, `orchard`, `baths`, `radio`, `nursery` (Bottle Garden), `nest`, `choir`, `lens`, `records`, `chapel` or `quiet`. The old links still work, including `?room=gongfrog`.
 
 ### Earning games
 
@@ -36,6 +40,8 @@ Direct links accept `?room=home`, `?room=market`, `?room=trashland`, `?room=swam
 - `district-layout.js` defines horizontal decks, inclined paths, return points and the four interior thresholds. Coordinates are metres with +Z south. Connect rectangles at shared edges with equal floor heights. Both the renderer and collision interpolate the two elevations.
 - `district-architecture.js` builds the deck surfaces, boundaries, lights and residents. `market.js`, `trashland.js` and `works.js` dress each zone. `street-kit.js` combines static geometry into local batches. Register solid props with block() and moving subtrees with animate().
 - `street-games.js` assigns each cabinet a catalog ID, position, orientation in quarter-turns, task, dialogue and either meter centres or a path of switch coordinates. The optional last number sets a time limit. New minigames can use the same unlock, take and inspect path. `field-map.js` reads the live layout and collection.
+- Add an optional stop to `excursions` in `district-layout.js` to populate the map and travel list. The buildings and props in `night-life.js`, `tidal-islands.js` and `organs.js` can be extended independently. Model the cabinet ornament in `machine-shop.js`. The base cabinet and reward system stay shared.
+- For new tanks add a ledger entry and its unit-sized creature to `specimens.js`, then place a tank at the end of the list in `organs.js`. Scan plates and animation use the tank transform. Run `node tools/check-neighborhood.cjs` with Playwright installed, a local preview running and CHROME_BIN set if using system Chrome. The check covers floor joins, ramp centers, scan positions, fast travel, challenges and walkable area.
 - Existing save identifiers and the museum-v1 emulator bridge remain stable for returning players. Changing the host, port or site prefix gives the preview a separate local collection.
 
 ## Landfill Coastal Sorting Works

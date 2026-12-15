@@ -17,7 +17,18 @@ export function streetKit(world, texture, geometry) {
   const stone=mat(new T.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:.08}));
   const enamel=mat(new T.MeshStandardMaterial({vertexColors:true,map:texture('./art/guts-enamel.webp'),roughness:.54,metalness:.16}));
   const lamp=mat(new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}));
-  const ink=new Map();
+  const finishes=new Map();
+  // Material modules retain metre-scaled UVs when merged into the street.
+  function skin(p,x,y,z,w,h,key,u=1,v=1,tint='#ffffff',yaw=0){
+    if(!finishes.has(key)){
+      const map=texture('./art/'+key+'.webp');
+      finishes.set(key,mat(new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.036,roughness:.49,metalness:.23,vertexColors:true})));
+    }
+    const color=paint(tint);
+    const m=part(p,plate,x,y,z,w,h,1,color);
+    m.rotation.y=yaw;m.userData.skin=finishes.get(key);m.userData.tile=[u,v];return m;
+  }
+  const ink=new Map(), culled=[];
   const root=new T.Group();
   world.add(root);
   function group(x=0,y=0,z=0,yaw=0,parent=root) {
@@ -113,45 +124,82 @@ export function streetKit(world, texture, geometry) {
   }
   function animate(o,f,range=38) {o.userData.dynamic=true;animations.push({o,f,range});return o}
   function block(x,z,w,d){blocks.push([x,z,w/2,d/2])}
-  function batch(){
-    root.updateMatrixWorld(true);
-    const batches=new Map(),remove=[];
+  function batch(target=root){
+    target.updateWorldMatrix(true,true);
+    const local=target!==root;
+    const inverse=new T.Matrix4().copy(target.matrixWorld).invert(), transform=new T.Matrix4();
+    const batches=new Map();
     const pos=V(),normal=V(),matrix=new T.Matrix3();
+    // Count once and write directly into GPU-ready buffers. A growing map
+    // should never need a second city-sized array of JavaScript numbers.
     function collect(m) {
-      if(m.userData.dynamic)return;
+      if(m!==target&&m.userData.dynamic)return;
       if(!m.isMesh || !m.material.userData.batch) {for(const child of m.children)collect(child);return}
-      const surface=m.material.userData.batch;
+      const surface=m.userData.skin||m.material.userData.batch;
       pos.setFromMatrixPosition(m.matrixWorld);
-      const id=[Math.floor(pos.x/20),Math.floor(pos.z/20),surface.id].join('/');
-      if(!batches.has(id))batches.set(id,{surface,p:[],n:[],uv:[],rgb:[],indices:[]});
-      const {p,n,uv,rgb,indices}=batches.get(id);
-      const g=m.geometry, a=g.attributes, base=p.length/3, color=m.material.color;
-      matrix.getNormalMatrix(m.matrixWorld);
-      for(let i=0;i<a.position.count;i++){
-        pos.fromBufferAttribute(a.position,i).applyMatrix4(m.matrixWorld);
-        normal.fromBufferAttribute(a.normal,i).applyNormalMatrix(matrix);
-        p.push(pos.x,pos.y,pos.z);n.push(normal.x,normal.y,normal.z);
-        uv.push(a.uv.getX(i),a.uv.getY(i));
-        const ao=surface===lamp?1:.83+.17*a.uv.getY(i);
-        rgb.push(color.r*ao,color.g*ao,color.b*ao);
-      }
-      if(g.index)for(const v of g.index.array)indices.push(base+v);
-      else for(let i=0;i<a.position.count;i++)indices.push(base+i);
-      remove.push(m);
+      const id=local?surface.id:[Math.floor(pos.x/20),Math.floor(pos.z/20),surface.id].join('/');
+      if(!batches.has(id))batches.set(id,{surface,parts:[],count:0,indexCount:0});
+      const bin=batches.get(id),a=m.geometry;
+      bin.parts.push(m);
+      bin.count+=a.attributes.position.count;
+      bin.indexCount+=a.index?.count??a.attributes.position.count;
     }
-    collect(root);
-    for(const m of remove)m.removeFromParent();
-    for(const {surface,p,n,uv,rgb,indices} of batches.values()){
+    collect(target);
+    for(const {surface,parts,count,indexCount} of batches.values()){
       const g=geom(new T.BufferGeometry());
-      for(const [name,data,width] of [['position',p,3],['normal',n,3],['uv',uv,2],['color',rgb,3]])
-        g.setAttribute(name,new T.Float32BufferAttribute(data,width));
-      g.setIndex(indices);
+      const attribute=(name,Type,n,normalized=false)=>{
+        const array=new Type(count*n);
+        g.setAttribute(name,new T.BufferAttribute(array,n,normalized));return array;
+      };
+      const xyz=attribute('position',Float32Array,3),uv=attribute('uv',Float32Array,2);
+      const rgb=attribute('color',Uint8Array,3,true),norm=attribute('normal',Int16Array,3,true);
+      const indices=count>=65535?new Uint32Array(indexCount):new Uint16Array(indexCount);
+      let base=0,index=0;
+      for(const m of parts){
+        transform.multiplyMatrices(inverse,m.matrixWorld);
+        matrix.getNormalMatrix(transform);
+        const {attributes:a,index:order}=m.geometry, color=m.material.color;
+        const [u,v]=m.userData.tile??[1,1];
+        for(let i=0;i<a.position.count;i++){
+          const j=base+i,n=j*3;
+          pos.fromBufferAttribute(a.position,i).applyMatrix4(transform).toArray(xyz,n);
+          normal.fromBufferAttribute(a.normal,i).applyNormalMatrix(matrix).multiplyScalar(32767).toArray(norm,n);
+          uv[j*2]=a.uv.getX(i)*u;uv[j*2+1]=a.uv.getY(i)*v;
+          const ao=255*(surface===lamp?1:.83+.17*a.uv.getY(i));
+          rgb[n]=Math.round(color.r*ao);rgb[n+1]=Math.round(color.g*ao);rgb[n+2]=Math.round(color.b*ao);
+        }
+        if(order)for(const v of order.array)indices[index++]=base+v;
+        else for(let i=0;i<a.position.count;i++)indices[index++]=base+i;
+        base+=a.position.count;
+        m.removeFromParent();
+        if(m.geometry.isBufferGeometry&&m.geometry.type==='TubeGeometry')geometry.delete(m.geometry);
+      }
+      g.setIndex(new T.BufferAttribute(indices,1));
       const mesh=new T.Mesh(g,surface);mesh.castShadow=mesh.receiveShadow=surface!==lamp;
-      root.add(mesh);
+      target.add(mesh);
+      if(local)continue;
+      g.computeBoundingSphere();
+      culled.push({mesh,...g.boundingSphere});
     }
+    if(local)return;
     for(const a of animations)a.origin=a.o.getWorldPosition(V());
+    // Suppress label, reflection and control draws on distant streets.
+    function index(m){
+      if(m.userData.dynamic)return;
+      if(m.isSprite||m.isMesh){
+        if(!m.material.vertexColors){
+          const center=m.getWorldPosition(V()), radius=m.getWorldScale(V()).length();
+          if(radius<30)culled.push({mesh:m,center,radius});
+        }
+        return;
+      }
+      for(const o of m.children)index(o);
+    }
+    index(root);
   }
   function tick(t,camera){
+    const limit=camera.position.y<-4?42:camera.position.y>3?87:61;
+    for(const {mesh,center,radius} of culled)mesh.visible=center.distanceToSquared(camera.position)<(limit+radius)**2;
     for(const a of animations){
       a.o.visible=camera.position.distanceToSquared(a.origin)<a.range*a.range;
       if(a.o.visible)a.f(t,a.o);
@@ -159,5 +207,5 @@ export function streetKit(world, texture, geometry) {
   }
   function dispose(){for(const m of materials)m.dispose();for(const m of maps)m.dispose()}
   return {T,V,world,texture,root,roll,materials,mat,geom,group,box,ball,rock,part,cyl,hoop,line,tube,
-    canvasMap,picture,sign,pool,glow,light,lights,animate,block,blocks,batch,tick,dispose};
+    skin,canvasMap,picture,sign,pool,glow,light,lights,animate,block,blocks,batch,tick,dispose};
 }

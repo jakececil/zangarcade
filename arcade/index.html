@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; connect-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob: data:; frame-src 'self' https://www.youtube-nocookie.com">
   <title>Neighborhood | ZANG Arcade</title>
   <link rel="icon" href="../art/brand/zang-favicon.png" type="image/png">
-  <link rel="stylesheet" href="./room.css?v=walk1">
-  <script type="module" src="./main.js?v=walk1"></script>
+  <link rel="stylesheet" href="./room.css?v=blocks2">
+  <script type="module" src="./main.js?v=blocks2"></script>
 </head>
 <body data-mode="loading">
   <canvas id="room" tabindex="0" aria-label="ZANG Arcade. Use arrow keys or WASD to walk, drag or press M to look, and E to interact."></canvas>
@@ -22,7 +22,7 @@
     <div class="entrance-panel">
       <p class="eyebrow">ZANG Arcade</p>
       <h1 id="entrance-title">After Hours</h1>
-      <p>Step out into Enamel Market. Follow the ramps up to Trashland or down to Gut Punch. Earn cartridges at the machines and play anywhere.</p>
+      <p>Take the long way home. Wander ZANG’s night streets, cross the wetlands of Trashland or follow the pipes down into Gut Punch. Earn cartridges and play anywhere.</p>
       <p class="instructions desktop-help">Walk with WASD or arrows. Drag to look. Press E to interact, Tab for the map, and H for the handheld.</p>
       <p class="instructions touch-help">Use the walking pad. Drag the room to look. Tap to interact.</p>
       <p class="instructions gamepad-help">Press Cross / A to enter. Left stick walks, right stick looks.</p>
@@ -69,8 +69,9 @@
     </div>
     <div class="map-body">
       <div class="map-paper">
-        <canvas id="field-map" width="552" height="1016" aria-label="Route map. Your position is the cyan arrow."></canvas>
-        <div>▲ You &nbsp; · &nbsp; H Home &nbsp; · &nbsp; <span>● Found</span></div>
+        <output id="map-stop">Choose a stop</output>
+        <canvas id="field-map" width="1060" height="1430" aria-label="Route map. Your position is the cyan arrow."></canvas>
+        <div>▲ You &nbsp; H Home &nbsp; <b>◆ Stops</b> &nbsp; <span>● Found</span></div>
       </div>
       <div class="map-list"><strong>Fast travel</strong><ul id="directory-list"></ul></div>
     </div>

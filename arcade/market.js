@@ -33,9 +33,9 @@ export function enamelMarket(k,neighbor) {
  }
  for(let i=0;i<12;i++){
    const x=(i-5.5)*7;
-   if(Math.abs(Math.abs(x)-18)>6)building(x,17+roll()*4,6.3,8,12+roll()*29,P,true);
-   if(Math.abs(x)>23||Math.abs(x)<13)building(x,-22,6.7,8,9+roll()*16,0,true);
-   for(const a of [-1,1])if(i<7)building(a*(36+roll()*5),i*6-19,5.9,8,7+roll()*22,-a*P/2,true);
+   if(Math.abs(Math.abs(x)-18)>6&&Math.abs(x)<30)building(x,17+roll()*4,6.3,8,12+roll()*29,P,true);
+   if((Math.abs(x)>23&&Math.abs(x)<32)||Math.abs(x)<13)building(x,-22,6.7,8,9+roll()*16,0,true);
+   for(const a of [-1,1])if(i<7)building(a*(84+roll()*5),i*6-19,5.9,8,7+roll()*22,-a*P/2,true);
  }
  function shop(x,z,dir,title,small,tint,path,h){
    const p=building(x,z,7,4,h,dir*P/2);
@@ -187,9 +187,24 @@ export function enamelMarket(k,neighbor) {
    const a=group(12+1.82*i,0,-6);
    box(a,0,1.24,0,1.65,2.46,.86,'~'+[pink,aqua,lemon][i]);
    block(12+1.82*i,-6,1.65,.86);box(a,0,1.57,.46,1.33,1.43,.06,ink);
-   for(let n=0;n<12;n++)cyl(a,n%4*.32-.49,1.14+Math.floor(n/4)*.45,.54,.105,.29,'!'+tones[(n+i)%5],10);
+   for(let n=0;n<12;n++){
+     const x=n%4*.3-.5,y=1.14+Math.floor(n/4)*.45;
+     cyl(a,x,y,.54,.105,.29,tones[(n+i)%5],12);
+     for(const u of [-.14,.14])cyl(a,x,y+u,.54,.106,.023,cream,12);
+     box(a,x,y,.65,.093,.116,.012,'!'+cream).rotation.z=.45;
+     if(n%4===0)box(a,0,y-.187,.55,1.34,.042,.22,'!'+aqua);
+   }
+   for(const s of [-1,1]){
+     box(a,s*.793,1.25,.424,.087,2.4,.166,ink);
+     k.skin(a,s*.83,1.32,0,.79,2.13,'grille',1,2,cream,s*P/2);
+   }
+   picture(a,0,3.86,0,1.81,1.81,'./art/'+['fizz','spin','nap'][i]+'.webp');
+   box(a,0,3.86,-.11,1.85,1.85,.17,ink);
+   box(a,.39,.66,.47,.49,.25,.083,ink);
+   for(let j=0;j<3;j++)ball(a,.25+.14*j,.66,.526,.054,.053,.037,'!'+tones[j]);
+   for(let j=0;j<4;j++)box(a,-.47,.55-.087*j,.472,.43,.036,.071,ink);
    sign(a,0,2.62,.47,1.78,.49,['FIZZ','MISO','QUIET'][i],ink,cream);
-   box(a,0,.4,.48,.86,.23,.05,ink);
+   box(a,.23,.327,.48,.86,.23,.05,ink);
  }
  for(const [x,z] of [[-5,-5.23],[8.85,-4]])block(x,z,1.28,1.24);
  // Two delivery drones follow painted lanes between numbered parcel lockers.

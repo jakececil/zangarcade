@@ -1,10 +1,27 @@
 // Gut Punch. The facility grows its own pressure vessels and staff.
-export function gutPunch(k,neighbor){
+import {ledger,specimen} from './specimens.js?v=blocks2';
+import {organs} from './organs.js?v=blocks2';
+export function gutPunch(k,neighbor,street){
+ const cultures=street.cultures=[];
  const {T,group,box,ball,cyl,hoop,rock,line,tube,sign,picture,mat,glow,light,animate,block,pool,roll}=k;
  const P=Math.PI,ink='#1b2030',skin='#873e56',teal='#50ffe0',brass='#ce8853',coral='#ff6992',bone='#fed1aa';
  const glass=mat(new T.MeshPhysicalMaterial({color:'#7aeed9',transparent:true,opacity:.17,depthWrite:false,roughness:.17,metalness:.42}));
  function tank(x,z,y,h,r,c,flip=1){
    const p=group(x,y,z,0);
+   const id=cultures.length, [name,note]=ledger[id];
+   const yaw=p.rotation.y=id>=16&&id<=18?P/2:id===19||id===25?-P/2:0;
+   const dx=Math.sin(yaw),dz=Math.cos(yaw);
+   cultures.push({x,y,z,r,name,id,dx,dz});
+   // Fine nickel collars, sampling ports and a graduated liquid gauge.
+   for(const j of [0,1])for(let i=0;i<12;i++){
+     const a=P*i/6,q=group(0,j*h,0,a,p);
+     box(q,0,0,r*1.26,.131,.24,.081,brass);
+     ball(q,0,0,r*1.315,.037,.048,.023,'!'+c);
+   }
+   for(let i=0;i<18;i++){
+     const q=group(0,.93+(h-1.86)*i/17,0,-.86,p);
+     box(q,0,0,r+.022,i%3?.08:.2,.015,.02,'!'+bone);
+   }
    block(x,z,r*2.14,r*2.14);pool(p,0,0,0,r*4.8,r*4.8,ink,.93);
    pool(p,0,.019,0,r*4.2,r*4.2,c,.38,true);
    for(const a of [0,h]){
@@ -20,21 +37,27 @@ export function gutPunch(k,neighbor){
      tube(p,[[a*r*.52,h,0],[a*r*.93,h+.8,.13],[a*r*.41,8,.54],[a*4.6,9,2.51]],r*.2,skin);
    }
    const baby=group(0,h*.52,0,0,p);
-   ball(baby,0,0,0,r*.57,r*.8,r*.52,c);
-   ball(baby,0,.21,flip*r*.38,r*.39,r*.39,r*.23,'#f6d996');
-   ball(baby,0,.21,flip*r*.57,r*.18,r*.3,r*.09,ink);
-   for(let j=-2;j<=2;j++){
-     const a=j*.185;
-     tube(baby,[[a,-r*.4,.04],[a*1.95,-r*.93,.15],[a*1.62+.32,-r*1.43,-.21],[a*1.35-.09,-r*1.79,.14]],.068,c,10);
+   specimen(k,baby,id);
+   k.batch(baby);
+   const size=Math.min(r*.94,(h-1.82)/2.48);
+   baby.scale.setScalar(size);
+   for(const s of [-1,1]){
+     box(p,0,.71,s*(r+.09),1.8,.47,.14,ink);
+     sign(p,0,.71,s*(r+.17),1.77,.44,name.toUpperCase(),ink,c,'GP  /  '+String(id+1).padStart(2,'0'),s<0?P:0);
+     street.resident(x+s*dx*(r+.11),y+1.39,z+s*dz*(r+.11),name,note,'Scan ');
    }
-   animate(baby,t=>{baby.position.y=h*.53+.22*Math.sin(t+x);baby.rotation.y=.43*Math.sin(t*.58+z)});
+   animate(baby,t=>{
+     baby.position.y=h*.48+.15*Math.sin(t*(.76+id%4*.16)+x);
+     baby.rotation.set(.12*Math.sin(t*.51+x),(flip<0?P:0)+.44*Math.sin(t*.58+z),.14*Math.sin(t*.73+id));
+     baby.scale.y=size*(1+.046*Math.cos(t*1.88+id));
+   },39);
    for(let i=0;i<14;i++){
      const radius=.041+roll()*.052;
      const b=ball(p,(roll()-.5)*r,1+roll()*(h-2),r*.73,radius,radius,radius,'!'+c);
      if(i<3)animate(b,t=>b.position.y=.75+(t*.54+i*2.41)%(h-1.47),18);
    }
-   light(x,y+h*.57,z+flip*r*.86,c,17,7);
-   glow(p,0,h*.41,flip*r*.91,c,r*3.81);
+   light(x+dx*flip*r*.86,y+h*.57,z+dz*flip*r*.86,c,20,7);
+   glow(p,0,h*.41,-flip*r*.79,c,r*3.81);
  }
  for(const x of [-18,18]){
    for(let j=0;j<7;j++) {
@@ -105,6 +128,8 @@ export function gutPunch(k,neighbor){
    tube(k.root,[[x,-12,79.1],[x*.88,-7.6,78.6],[x*.91,-5.31,79.41],[x,-3.1,74]],.26,i%2?'#632836':'#974052',11);
  }
  sign(k.root,0,-7.44,77.42,8.5,1.57,'LOWER MANAGEMENT',ink,coral,'SHIFT  05    /    NO VACANCIES',P);
+ organs(k,neighbor,street,tank);
+ if(cultures.length!==ledger.length)throw Error('Unplaced specimens');
  neighbor(-14.5,42,-1.72,'Molt','We grow the glass around them. It never breaks. It just sheds.','#81f1c2',false);
  neighbor(21.77,48,2.4,'Nurse Nine','The test was to see whether it would remember you. It did.','#ff7f91');
  neighbor(-2,76.5,2.8,'The Clerk','I was printed on Tuesday. My pension came through this morning.','#c3b8f9',false);
