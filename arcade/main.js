@@ -1,4 +1,6 @@
-import { createRoom } from './room.js?v=apartment1';
+import { createRoom } from './room.js?v=walk1';
+import { drawMap } from './field-map.js?v=walk1';
+import { streetIds } from './street-games.js?v=walk1';
 import { HOME } from './guts.js?v=apartment1';
 import { HANDHELD_RETURN_BUTTON, stick, watchGamepad } from './gamepads.js?v=af46a223244a';
 
@@ -56,6 +58,31 @@ const discovered = new Set();
 const shelved = new Set();
 let room;
 let exhibit;
+let streetHint = '', messageUntil = 0;
+function streetMessage(text,note,passive=false){
+  if (exhibit) return;
+  if (passive) {
+    streetHint=text;
+    if (performance.now()<messageUntil) return;
+    updateProgress();
+    return;
+  }
+  messageUntil=performance.now()+(note&&note<500?1750:4400);
+  announcement.textContent=progressLabel.textContent=text;
+  if(note && audio?.state==='running'){
+    for(const multiple of [1,2.02,3.15]) {
+      const o=audio.createOscillator(), gain=audio.createGain();
+      o.frequency.value=note*multiple;
+      gain.gain.setValueAtTime(.055/multiple,audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.85);
+      o.connect(gain).connect(audio.destination);o.start();o.stop(audio.currentTime+.87);
+    }
+  }
+  setTimeout(()=>{if(!exhibit && performance.now()>=messageUntil)updateProgress()},Math.max(0,messageUntil-performance.now())+45);
+}
+function travel(id){
+  changeExhibit(id===HOME.id?HOME:streetIds.has(id)?undefined:games.get(id),id||'corridor');
+}
 let cartridge;
 let playerGame;
 let leaveForShelf = false;
@@ -100,8 +127,9 @@ function setMode(next) {
 function updateProgress() {
   atlasLink.hidden = exhibit?.id !== 'landfill';
   const carried = cartridge ? `${cartridge.title} ${cartState === 'inserted' ? 'seated' : 'in hand'}. ` : '';
-  if (!exhibit) progressLabel.textContent = carried.trimEnd();
-  else if (exhibit === HOME) progressLabel.textContent = discovered.size > shelved.size ? 'Box your new cartridges at the shelf on the right.' : 'Sit on the couch or browse your shelf on the right.';
+  if (!exhibit && performance.now()<messageUntil) return;
+  if (!exhibit) progressLabel.textContent = streetHint || carried.trimEnd();
+  else if (exhibit === HOME) progressLabel.textContent = discovered.size > shelved.size ? 'Box your new cartridges at the shelf on the right.' : 'Turn around to go outside. The collection shelf is on your right.';
   else if (exhibit.id === 'kingfisher') {
     progressLabel.textContent = carried + (progress.open ? 'The floor grate is open.' : `${progress.catches} / 10 fish saved. Catch ten to open the floor grate.`);
   } else if (exhibit.id === 'landfill') {
@@ -143,7 +171,7 @@ function playerRoom() {
 
 function updateInteraction() {
   interactButton.disabled = mode !== 'room' || !target || inventoryDialog.open || directoryDialog.open;
-  interactButton.textContent = target?.label || (!exhibit ? 'Approach a doorway' : exhibit === HOME ? 'Approach the couch or shelf' : discovered.has(exhibit.id) ? 'Explore the exhibit' : 'Approach the cartridge');
+  interactButton.textContent = (target && document.body.hasAttribute('data-district') && !document.body.hasAttribute('data-gamepad') && !matchMedia('(pointer:coarse)').matches ? 'E   ·   ' + target.label : target?.label) || (!exhibit ? 'Explore the neighborhood' : exhibit === HOME ? 'Approach the couch or shelf' : discovered.has(exhibit.id) ? 'Explore the room' : 'Approach the cartridge');
   raiseButton.disabled = !cartridge || mode !== 'room';
   const inspectable = inspectionChoice();
   inspectButton.hidden = !inspectable;
@@ -231,11 +259,19 @@ function openDirectory() {
   setRun(false);
   room.setInputEnabled(false);
   directoryList.replaceChildren();
-  function addEntry(label, selected, choose) {
+  const canvasMap=document.getElementById('field-map');
+  const data=room.mapData(),ordered=[...games.values()];
+  const show=id=>drawMap(canvasMap,data,discovered,ordered,id);
+  show(exhibit?.id);
+  function addEntry(label, selected, choose, id) {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = label;
+    const index=ordered.findIndex(g=>g.id===id);
+    button.textContent=(index<0?'':String(index+1).padStart(2,'0')+'   ')+label;
+    button.classList.toggle('found',discovered.has(id));
+    button.addEventListener('focus',()=>show(id));
+    button.addEventListener('mouseenter',()=>show(id));
     if (selected) button.setAttribute('aria-current', 'true');
     button.addEventListener('click', () => {
       directoryDialog.close();
@@ -245,8 +281,9 @@ function openDirectory() {
     directoryList.append(item);
   }
   for (const option of directory.options) {
+    if(!option.value)continue;
     addEntry(option.text, option.value === directory.value,
-      () => changeExhibit(option.value === HOME.id ? HOME : games.get(option.value)));
+      () => travel(option.value),option.value);
   }
   addEntry('Game shelf', false, () => shelfLink.click());
   directoryDialog.showModal();
@@ -276,11 +313,13 @@ function readVisit() {
   catch { return null; }
 }
 
-function changeExhibit(game) {
-  if (mode !== 'room' || game === exhibit || room.getState().transitioning) return;
+function changeExhibit(game, arrival) {
+  if (mode !== 'room' || (game === exhibit && !arrival) || room.getState().transitioning) return;
   exhibit = game;
+  messageUntil=0;streetHint='';
+  document.body.toggleAttribute('data-district', !game);
   setRun(false);
-  room.setLocation(game);
+  room.setLocation(game,arrival);
   directory.value = game?.id || '';
   rememberVisit();
   updateProgress();
@@ -357,6 +396,16 @@ async function raiseHandheld() {
 
 async function interact(id) {
   if (mode !== 'room') return;
+  if (id.startsWith('play:') || id.startsWith('talk:')) {
+    unlockAudio();
+    const result=room.useStreet(id);
+    if(result?.inspect)openInspection(result.inspect);
+    else if(result?.take){
+      discovered.add(result.take.id);updateCollection();takeCartridge(result.take);
+      streetMessage(result.take.title+' acquired. Raise the handheld to play here.',660);
+    }else if(result?.text)streetMessage(result.text,result.note);
+    return;
+  }
   if (id.startsWith('door:')) changeExhibit(games.get(id.slice(5)));
   else if (id === 'home') changeExhibit(HOME);
   else if (id === 'exit') changeExhibit(undefined);
@@ -502,7 +551,7 @@ window.addEventListener('message', event => {
   if (message.event === 'error') playerState.textContent = message.error || 'The cartridge could not start. Lower the handheld to return.';
 });
 
-function enterMuseum() {
+function enterWorld() {
   entrance.hidden = true;
   setMode('room');
   room.setInputEnabled(true);
@@ -512,7 +561,7 @@ function enterMuseum() {
 }
 enterButton.addEventListener('click', () => {
   unlockAudio();
-  enterMuseum();
+  enterWorld();
 });
 function interactAtTarget() {
   room.interact();
@@ -530,7 +579,8 @@ interactButton.addEventListener('click', event => {
   interactAtTarget();
 });
 lowerButton.addEventListener('click', lowerHandheld);
-directory.addEventListener('change', () => changeExhibit(directory.value === HOME.id ? HOME : games.get(directory.value)));
+document.getElementById('open-map').addEventListener('click',openDirectory);
+directory.addEventListener('change', () => travel(directory.value));
 mouseLook.addEventListener('click', () => room.toggleMouseLook());
 inventoryToggle.addEventListener('click', toggleInventory);
 raiseButton.addEventListener('click', raiseHandheld);
@@ -592,6 +642,7 @@ window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && mode === 'inspect') { event.preventDefault(); exitInspection(); return; }
   if (event.key === 'Escape' && mode === 'play') { event.preventDefault(); lowerHandheld(); }
   if (event.repeat || mode !== 'room' || event.target === directory) return;
+  if (event.code === 'Tab' && !directoryDialog.open && !inventoryDialog.open && event.target===canvas) { event.preventDefault(); openDirectory(); return; }
   if (event.code === 'KeyI') { event.preventDefault(); toggleInventory(); }
   if (event.code === 'KeyH' && !inventoryDialog.open && !directoryDialog.open) { event.preventDefault(); raiseHandheld(); }
 });
@@ -720,11 +771,13 @@ try {
   if (!response.ok) throw new Error('The game catalog could not be loaded.');
   const entries = (await response.json()).games.filter(game => game.status === 'verified' && game.platform === 'GBA');
   directory.add(new Option(HOME.title, HOME.id));
+  for(const [id,name] of [['market','Enamel Market'],['trashland','Trashland'],['swamp','Swamp docks'],['gut-punch','Gut Punch'],['depths','Lower Works']]) directory.add(new Option(name,id));
   for (const game of entries) {
     games.set(game.id, game);
     directory.add(new Option(game.title, game.id));
   }
   room = await createRoom({
+    onStreet:streetMessage,
     onArea(name) {
       locationName.textContent = name;
       document.body.toggleAttribute('data-district', !exhibit);
@@ -762,7 +815,7 @@ try {
   const requested = new URLSearchParams(location.search).get('room');
   loadCollection(visit);
   const destination = requested ?? visit?.exhibit ?? HOME.id;
-  exhibit = destination === HOME.id ? HOME : games.get(destination);
+  exhibit = destination === HOME.id ? HOME : streetIds.has(destination) ? undefined : games.get(destination);
   if (!requested && visit?.cartridge) cartridge = games.get(visit.cartridge);
   if (cartridge) cartState = 'held';
   room.setLocation(exhibit, destination);
@@ -771,14 +824,14 @@ try {
   room.setFishCount(progress.catches);
   if (progress.open) room.openGrate(false);
   document.body.dataset.grate = progress.open ? 'open' : 'locked';
-  enterButton.textContent = 'Enter museum';
+  enterButton.textContent = 'Enter ZANG';
   enterButton.disabled = false;
   enterButton.focus({ preventScroll: true });
-  if (visit && !requested) enterMuseum();
+  if (visit && !requested) enterWorld();
   else setMode('intro');
 } catch (error) {
   entrance.hidden = true;
-  document.getElementById('failure-detail').textContent = `${error.message || error} The museum uses WebGL 2.`;
+  document.getElementById('failure-detail').textContent = `${error.message || error} ZANG uses WebGL 2.`;
   document.getElementById('failure').hidden = false;
 }
 

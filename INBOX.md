@@ -30,6 +30,10 @@ The first test used the supplied **Jumbo Mini Golf V2**. The requested V1 cartri
 
 Titles and versions follow the supplied filenames. The site retains the original ROM bytes and in-game credits.
 
+## Added after the original ZIP
+
+**Gongfrog V9.2** joined the collection as game 20. The supplied `Gongfrog-V9.2.gba` is 16,777,216 bytes. Its SHA-256 is `715d560bd10e4ad2a8b2cb4889f237e3835d48658093b1e4c75ef0310006a8ee`, matching the V9.2 release. The in-world pinball cabinet sits in Lily Court.
+
 ## Browser checks
 
 - Served the shelf and direct Play links at both `/` and `/zang-arcade/`. Confirmed the clearance key and tap, session persistence after reload, and label swapping. The held PlayStation entry returned an unavailable-game page.

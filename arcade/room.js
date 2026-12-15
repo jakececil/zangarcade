@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createFieldPlayerControls } from './field-player-controls.js?v=294a7615efd7';
-import { museumGeometry } from './museum-geometry.js?v=bd8b3560b9e4';
-import { arrivals, canWalkDistrict, cellAt, crossingPortal, levelAt } from './district-layout.js?v=c354d2963689';
+import { museumGeometry } from './museum-geometry.js?v=walk1';
+import { arrivals, canWalkDistrict, cellAt, crossingPortal, levelAt } from './district-layout.js?v=walk1';
 import { HOME, buildGuts, mazeWalls, roomProfile } from './guts.js?v=apartment1';
 import { apartmentBlockers, seatEye, seatTarget, shelf, tvScreen } from './apartment.js?v=1';
 import { loadCartridgeAsset } from './cartridge-assets.js';
@@ -27,8 +27,8 @@ const UNDERSHELL = 'undergrowth-advance';
 const INSPECTION_BACKGROUND = new THREE.Color('#252922');
 
 export async function createRoom({ canvas, games, onInteract = () => {}, onTarget = () => {}, onScreenRect = () => {}, onMouseLook = () => {},
-  onInspectionDrums = () => {}, onInspectionSlotsState = () => {}, onArea = () => {}, onHazard = () => {} }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
+  onInspectionDrums = () => {}, onInspectionSlotsState = () => {}, onStreet = () => {}, onArea = () => {}, onHazard = () => {} }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -72,9 +72,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   let area;
   let gamepadMove = { x: 0, z: 0 };
   const insideSky = new THREE.Color('#131b1a');
-  const outsideSky = new THREE.Color('#a5bbc0');
   const insideFog = new THREE.Color('#172322');
-  const outsideFog = new THREE.Color('#a9b3a4');
   const lightSample = new THREE.Vector3(Infinity,Infinity,Infinity);
   let savedPose;
   let walkPose;
@@ -377,11 +375,11 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   scene.add(museum.hall);
   exhibit.add(museum.installation);
   const hallProps = guts.props(museum.hall);
-  hallProps.vending.position.set(3.96, 0, 3.44);
+  hallProps.vending.position.set(8.85, 0, -4);
   hallProps.vending.rotation.y = -Math.PI / 2;
-  hallProps.cabinet.position.set(-4.18, .03, -6.24);
-  hallProps.cabinet.rotation.y = -.21;
-  buildCabinetAlcove({ parent: museum.hall, texture, material, geometry: geometries, box, cylinder, x:-4.18, z:-6.96 });
+  hallProps.cabinet.position.set(-5, .03, -5.23);
+  hallProps.cabinet.rotation.y = 0;
+  buildCabinetAlcove({ parent: museum.hall, texture, material, geometry: geometries, box, cylinder, x:-5, z:-5.95 });
   const exhibitLamps = new THREE.Group();
   exhibit.add(exhibitLamps);
   box(.95, .09, .3, darkMetal, exhibitLamps, -2.4, 2.83, -.7);
@@ -400,6 +398,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
 
   function setCollection(discovered, shelved) {
     found = discovered;
+    museum.street.setFound(found);
     boxed = shelved;
     canStore = [...found].some(id => !boxed.has(id));
     guts.setShelf(boxed);
@@ -424,10 +423,10 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     }
     landfill?.setActive(sortingYard);
     profile = sortingYard ? landfillProfile : roomProfile(game?.id, games.indexOf(game));
-    camera.far = sortingYard ? 205 : 93;
+    camera.far = sortingYard || !game ? 205 : 93;
     camera.updateProjectionMatrix();
     for (const light of [keyLight, fillLight, roomLight]) {
-      if (sortingYard) light.layers.disable(0);
+      if (sortingYard || !game) light.layers.disable(0);
       else light.layers.enable(0);
     }
     scene.fog.near = game ? Math.max(6, profile.depth * .62) : 5;
@@ -461,14 +460,18 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
       pitch = sortingYard ? .07 : -.17;
     } else {
       const portal = exitDoor?.arrival;
-      const [x,z,heading] = Object.hasOwn(arrivals,arrival) ? arrivals[arrival]
-        : portal ? [portal.x,portal.z,portal.yaw] : arrivals.corridor;
+      const [x,z,heading,tilt] = museum.street.sites.find(s=>s.id===arrival)?.arrival ?? (Object.hasOwn(arrivals,arrival) ? arrivals[arrival]
+        : portal ? [portal.x,portal.z,portal.yaw] : arrivals.corridor);
       camera.position.set(x, 1.62, z);
       yaw = heading;
-      pitch = -.05;
+      pitch = tilt ?? .025;
     }
     clearInput();
     updateCamera();
+    if(!game){
+      museum.tickStreet(0,0,camera,reduceMotion.matches,onStreet);
+      onStreet(museum.street.status(),null,true);
+    }
     updateTarget();
   }
 
@@ -485,15 +488,9 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     const district = !currentGame ? cellAt(camera.position.x,camera.position.z) : null;
     if (district) camera.position.y = levelAt(district,camera.position.z)+1.62;
     if (currentGame?.id === 'landfill') camera.position.y = landfillLevel(camera.position.z) + 1.62;
-    const outdoor = district?.style === 'outside';
-    scene.background = outdoor ? outsideSky : insideSky;
-    scene.fog.color.copy(outdoor ? outsideFog : insideFog);
-    if (district) {
-      scene.fog.near = outdoor ? 22 : 7;
-      scene.fog.far = outdoor ? 77 : 29;
-      museum.sun.intensity = outdoor ? 2.05 : 0;
-      museum.ambient.intensity = outdoor ? 1.36 : .99;
-    }
+    if (district) museum.atmosphere(district,camera,scene.fog);
+    else scene.fog.color.copy(insideFog);
+    scene.background = district ? museum.skyColor : insideSky;
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
     camera.updateMatrixWorld();
     const label = currentGame?.title ?? district?.name ?? 'ZANG';
@@ -518,6 +515,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     ] : museum.doors.filter(door => door.cell === district).map(door => ({
       id:door.id, point:door.point, label:door.game ? `Enter ${door.game.title}` : 'Enter apartment'
     }));
+    if (!currentGame) candidates.push(...museum.street.targets(camera.position));
     if (currentGame === HOME) {
       candidates.push({ id: 'sit', point: new THREE.Vector3(...seatTarget), label: 'Sit on the couch' });
       if (canStore) candidates.push({ id: 'store', point: new THREE.Vector3(shelf.x - .43, 1.4, shelf.z), label: 'Box new cartridges' });
@@ -547,7 +545,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   }
 
   function canStand(x, z) {
-    if (!currentGame) return canWalkDistrict(x,z);
+    if (!currentGame) return canWalkDistrict(x,z,museum.blocks);
     if (Math.abs(x) >= profile.width / 2 - .29 || Math.abs(z) >= profile.depth / 2 - .33) return false;
     if (currentGame.id === 'landfill' && !canWalkLandfill(x, z)) return false;
     const blockers = currentGame === HOME ? apartmentBlockers : currentGame.id === 'zonk' ? mazeWalls : [];
@@ -612,7 +610,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   }
 
   function renderWorld(sortingYard) {
-    renderer.shadowMap.enabled = sortingYard;
+    renderer.shadowMap.enabled = sortingYard || !currentGame;
     if (!docked) {
       if (frozenWorld) frozenWorld.valid = false;
       renderer.render(scene, camera);
@@ -665,6 +663,9 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     for (const tween of tweens) tween.update(time);
     updateTarget();
     museum.updateFish(time);
+    if (!currentGame && !docked && !inspecting) {
+      museum.tickStreet(time*.001, inputEnabled && !transitioning ? delta : 0, camera, reduceMotion.matches, onStreet);
+    }
     const controlsMoving = handheld.visible && fieldPlayer?.visible &&
       fieldControls.update(delta, reduceMotion.matches);
     if (!currentGame && lightSample.distanceToSquared(camera.position) > .52) {
@@ -898,6 +899,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   }
 
   function interact() {
+    updateTarget();
     if (inputEnabled && !transitioning && !docked && target) onInteract(target.id);
   }
 
@@ -1103,6 +1105,11 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
 
   return {
     setCartState,
+    useStreet: museum.street.use,
+    mapData(){
+      return {doors:museum.doors, sites:museum.street.sites, blocks:museum.blocks,
+        camera:{x:camera.position.x,z:camera.position.z,yaw}, location:currentGame?.id||'corridor'};
+    },
     setCartridge,
     setLocation,
     setCollection,
@@ -1175,7 +1182,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
       const lane = sortingYard?.signal(camera.position.x);
       const scenery = sortingYard?.scenery;
       const handheldFeedback = docked ? { controls: fieldControls?.readPose(), display: [...screenEdges] } : undefined;
-      return { cartState, location: currentGame?.id || 'corridor', area, carried: carriedGame?.id, dimensions: currentGame ? [profile.width, profile.height, profile.depth] : null, docked, inputEnabled, grateOpen, transitioning, target, renderedFrames, worldFrames, screenRect: lastScreenRect, handheldFeedback, lane, scenery, camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw, pitch } };
+      return { cartState, street: !currentGame ? museum.street.status() : null, location: currentGame?.id || 'corridor', area, carried: carriedGame?.id, dimensions: currentGame ? [profile.width, profile.height, profile.depth] : null, docked, inputEnabled, grateOpen, transitioning, target, renderedFrames, worldFrames, screenRect: lastScreenRect, handheldFeedback, lane, scenery, camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw, pitch } };
     },
     dispose() {
       disposed = true;

@@ -27,7 +27,7 @@ Choose **Enter** on the opening screen. Pick a game from the cartridge display o
 
 - **Keyboard.** The default layout uses the arrows for the D-pad, A/D for A/B, and Q/E for L/R. The WASD layout uses W/A/S/D for the D-pad, J/K for A/B, and U/I for L/R. Both use Shift for Select, Enter for Start, and 4/5/6 for fast-forward, slow motion, and rewind. Click the game to focus it. Use the keyboard profile picker below the game to switch layouts. Existing custom bindings load until you apply a profile.
 - **Controller.** Connect a DualSense, Xbox pad, or other browser-compatible controller, focus the page, and press a face button. The player displays the controller once the browser reports it. Cross / A or Options / Menu starts the emulator. The D-pad and left stick can both drive the GBA D-pad. Use **Remap controls** to change the face buttons or bind a pad with a different layout. **Use layout for all GBA games** shares the current controls across the catalog in this browser.
-- **Museum controller.** Move and look with the two sticks. Tap L2 / LT to toggle sprint. Cross / A interacts, Square / X inspects, Triangle / Y raises the handheld, and Create / View opens inventory. Click both sticks to lower the handheld during play.
+- **3D neighborhood controller.** Move and look with the two sticks. Tap L2 / LT to toggle sprint. Cross / A interacts, Square / X inspects, Triangle / Y raises the handheld, and Create / View opens inventory. Press the right stick to lower the handheld during play.
 - **Touch and fullscreen.** Start the game by tapping on a touch browser. Use the on-screen controls or switch them on or off with **Touch controls** below the game. **Fullscreen** uses browser fullscreen where available and expands the play area to fill the viewport otherwise.
 - **Saves.** In-game save behavior depends on the prototype. **Save State** and **Load State** store and restore a snapshot on the same browser profile and site origin. **Export Save File** can back up compatible in-game saves. Preview and GitHub Pages have separate browser storage.
 
@@ -39,7 +39,7 @@ Put web exports under `art/` and keep full-size masters outside the published di
 | --- | --- |
 | `cover` | Box front and shelf tile, e.g. `./art/covers/jumbo-mini-golf.webp`. Keep the original title and clear the platform strip. |
 | `cartLabel` | Flat cartridge texture, e.g. `./art/labels/jumbo-mini-golf.webp`. A 3:2 landscape image works well. Set `cartLabelIncludesTitle` if the title is printed on the art. |
-| `cartridgeModel` | Optional GLB used by the shelf carousel and museum. See the [cartridge modeling pipeline](docs/cartridge-models.md) for the connector dimensions, label fitting, and export steps. |
+| `cartridgeModel` | Optional GLB used by the shelf carousel and neighborhood. See the [cartridge modeling pipeline](docs/cartridge-models.md) for the connector dimensions, label fitting, and export steps. |
 | `backdrop` | Wide text-free play scene, e.g. `./art/backdrops/jumbo-mini-golf.webp`. It loads after the player is ready. |
 | `backdropFocus` | Optional horizontal crop position for phones, from `0` at the left edge to `100` at the right. |
 | `titleMark` | Optional transparent game wordmark. The player uses styled title text when this is empty. |

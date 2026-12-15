@@ -71,6 +71,29 @@
       "backdropFocus": 8
     },
     {
+      "id": "gongfrog",
+      "title": "Gongfrog",
+      "version": "V9.2",
+      "platform": "GBA",
+      "rom": "./roms/Gongfrog-V9.2.gba",
+      "status": "verified",
+      "cover": "./art/covers/gongfrog.webp",
+      "cartLabel": "./art/labels/gongfrog.webp",
+      "cartridgeModel": "./arcade/art/gongfrog.glb?v=4f1b70b8f833",
+      "cartridgePreview": "./art/cartridges/gongfrog.webp?v=4f1b70b8f833",
+      "backdrop": "./art/backdrops/gongfrog.webp",
+      "titleMark": null,
+      "shellVariant": "notched",
+      "machineTheme": "neutral",
+      "blurb": "Launch a pearl, open the Express gate and ring the gong in a lily pond pinball shrine.",
+      "shellColors": {
+        "top": "#e9d871",
+        "plastic": "#488558",
+        "edge": "#153d31"
+      },
+      "backdropFocus": 68
+    },
+    {
       "id": "gut-punch-lower-management",
       "title": "Gut Punch: Lower Management",
       "version": "v2",

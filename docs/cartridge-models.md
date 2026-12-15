@@ -226,3 +226,16 @@ The Gutter Cabinet uses the same Hunyuan3D-2mv step with six cabinet views. Run 
 The corridor reuses the model placed in the living room. The surrounding panels share one warped mesh and the `cast-charcoal.webp` UV texture. Mount the panel instances against the wall and set their light separately from the cabinet so the prop can also stand on its own. The hallway floor and ceiling clearances still come from the room layout.
 
 Cabinet V2 removes the red projection spill at control-deck height across the shell atlas. `cabinet_details.py` planes a recess in the donor casting and seats a beveled graphite plate. The nickel shaft, phenolic balltop, four nylon buttons, and their gaskets are separate pieces with independent finishes. Nine bracket caps raycast their attachment points against the left shell. Their closed surfaces include concentric cap bands and pore undersides. Inspect the front and rear at a three-quarter angle before export.
+
+
+## Gongfrog V9.2
+
+The black title ribbon, dual amber eyes and bronze gong use the front elevation. The rear projection carries a fluted lily pad with a pink lotus. The standard Hunyuan3D-2mv turbo reconstruction uses the front, left, rear and right views, 12 inference steps, seed 12345 and a 336 extraction grid with solid silhouettes. Both edge views feed the Blender projection bake. The largest connected shell had 601,990 triangles and the web shell has 130,672 before the connector parts.
+
+After reconstruction, run the following from the repository root. The input folder contains shell-dense.glb and the six .projection.png files.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python tools/cartridge-pipeline/bake-opaque-cartridge.py -- build/gongfrog gongfrog --native-gltf --shell-width .456 --shell-height .382 --shell-depth .103 --contact-seam -.107 --projected-title --artifact-material gilt-enamel --cartridge-shadows
+```
+
+Copy gongfrog.glb to arcade/art. Check the 32 contact pads, the front and rear in the rotating viewer, and insertion on the Field Player. Source images and the packed Blender master stay outside the site.

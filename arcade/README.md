@@ -1,10 +1,12 @@
-# ZANG Arcade Museum
+# ZANG Arcade • After Hours
 
-The shelf links to `./arcade/` under the existing Pages site. Serve the repository over HTTP and visit `/arcade/`. All assets are local and no build or installation is required. The directory lists the verified GBA catalog. Each exhibit has a neighborhood doorway and a collectible cartridge. Exhibit dimensions and special room families are configured in `guts.js`. ZONK uses alternating collision baffles and a maze keeper.
+The browser build is a walkable neighborhood with 20 original GBA games. Serve the repository over HTTP and open `/arcade/`. The WebGL 2 client and the games are local. An internet connection is needed to use the optional YouTube player in the apartment.
 
-Walk with WASD or arrows and hold Shift to run. Press M for mouse look, Escape to release it, or drag to look with the pointer free. Press E near an object to interact. I opens the inventory, and H raises your handheld wherever you stand. Lower handheld or Escape returns to the same camera position with the emulator paused. Touch uses a walking pad, Run toggle, and separate game buttons. The renderer idles during settled gameplay. The shelf and museum links share a tab, and the museum remembers the exhibit and cartridge for the session.
+Start in the apartment and turn around to leave. Open **Map** or press Tab with the game focused for your position and a numbered directory. The apartment is H. The cyan arrow is you. A green stop marks a collected cartridge. Hover or focus a title to highlight its machine. Fast travel puts you near the activity, and the challenge remains yours to complete.
 
-On a controller, the sticks move and look, L2 / LT toggles sprint, Cross / A interacts, Square / X inspects, and Triangle / Y raises the handheld. Create / View opens inventory. Options / Menu opens the exhibit directory and shelf link. Use the D-pad to browse, Cross / A to select, and Circle / B to back out. Press the right stick (R3 / RS) during play to save and lower the handheld. Start remains an in-game input once the ROM is running.
+Walk with WASD or arrows and hold Shift to run. Press M for mouse look, Escape to release it, or drag to look with the pointer free. Press E near an object to interact. I opens the inventory, and H raises your handheld wherever you stand. Lower handheld or Escape returns to the same camera position with the emulator paused. Touch uses a walking pad, Run toggle, and separate game buttons. The renderer idles during settled gameplay. The shelf and neighborhood share a tab. The current interior and cartridge persist for the session.
+
+On a controller, the sticks move and look, L2 / LT toggles sprint, Cross / A interacts, Square / X inspects, and Triangle / Y raises the handheld. Create / View opens inventory. Options / Menu opens the map and shelf link. Use the D-pad to browse, Cross / A to select, and Circle / B to back out. Press the right stick (R3 / RS) during play to save and lower the handheld. Start remains an in-game input once the ROM is running.
 
 The shared ZANG Field Player uses a Hunyuan3D-2mv shell baked from six original reference views. Its screen opening aligns with the emulator’s 3:2 viewport, and the cartridge seats at 1.28× its original held scale. The D-pad, A/B, shoulders, Start, and Select follow inputs accepted by the emulator. The player samples the left and right edges of the live GBA image to light the controls. During play the runtime reuses the still room view while it redraws the handheld. See [the build notes](../docs/cartridge-models.md#zang-field-player).
 
@@ -14,15 +16,31 @@ The couch and television use four-view Hunyuan3D-2mv meshes with Blender-baked s
 
 Discovered cartridges persist under `zang-arcade:<site-path>:museum-collection-v1`. Bring them to the living-room shelf and use **Box new cartridges**. Once stored, face an individual box and interact to pull it out and load its title into your portable selection. Earlier visitors keep their last selected cartridge, and a saved Kingfisher catch also preserves discovery. Undergrowth Advance uses a translucent amber shell with a visible board and contacts.
 
-## The neighborhood
+## A route through the neighborhood
 
-Exit the apartment into the landing and turn into the arcade and Enamel Market. The Salvage Ramp climbs to the Trashland Overlook and rejoins the arcade by the Sorting Roof and Freight Ramp. The Service Descent leads into Gut Punch Works. The Backflow Crosscut and apartment service ramp connect it back to the landing. Direct arrivals are available at `?room=market`, `?room=trashland`, and `?room=gut-punch`. The earlier `?room=works` bookmark arrives at Gut Punch Works.
+1. **ZANG, 0 m.** From apartment 604, follow the pink and blue parcel lanes. Buy a minute of quiet from a vending machine, find the ranked noodle booths and detour through the ZONK exchange or Moth Club. Both streets lead uphill.
+2. **Trashland, +3.5 m.** Follow the western rise to the crane and the Landfill lift. The root organ leads to Lily Court. From the frog, turn east over the Dogleg for the timed Swamp Rocket circuit. The crosswalk between the two boardwalks is a shortcut. Return down either freight ramp.
+3. **Gut Punch, −9 m and −12 m.** Two intakes on the apartment side descend to the nursery and dispatch tanks around a living pump. The old Kingfisher observatory is on the south wall. Both lower tunnels reach the five-keeper shift in Lower Management. Circle back through the other intake.
 
-The footprint in `district-layout.js` is measured in metres. Attach a module along a shared edge with a walkable overlap and matching floor heights. Add its doorway to the slot table. The same plan builds floor slopes, wall openings, collision, and where each exhibit deposits the player on return. `district-architecture.js` adds the zone finishes and props. The illustrated market front and Trashland horizon sit on surfaces in the authored geometry. A separate Atlas Chisel pass can use depth rendered from this footprint. [World Labs Chisel inputs](https://docs.atlas.worldlabs.ai/atlas-chisel-tutorial)
+Direct links accept `?room=home`, `?room=market`, `?room=trashland`, `?room=swamp`, `?room=gut-punch`, `?room=depths` or a catalog ID such as `?room=gongfrog`. The old works link still reaches Gut Punch.
+
+### Earning games
+
+- Walk up to the front of a cabinet. If a white pointer is moving, press E, the on-screen prompt or Cross/A while it passes through green. Gold lights above the marquee change to green as you finish the sequence. For Gongfrog, open Express, then strike the gong.
+- For floor routes, walk over the glowing numbered switches in order. Wrong turns are free. Garden Song repeats its opening note. Swamp Rocket gives you eleven seconds from the first buoy. Step away and back onto the first buoy to retry after a timeout.
+- The cabinet presents the actual cartridge. Interact once more to take it. A selected cartridge travels with you. Discovery and shelf storage persist on this browser and origin. Unfinished challenges and unclaimed rewards last until reload.
+- Landfill, ZONK and Kingfisher retain their interiors and pickup rules. The flat game shelf still gives immediate access to all 20 games.
+
+### Extending the plan
+
+- `district-layout.js` defines horizontal decks, inclined paths, return points and the four interior thresholds. Coordinates are metres with +Z south. Connect rectangles at shared edges with equal floor heights. Both the renderer and collision interpolate the two elevations.
+- `district-architecture.js` builds the deck surfaces, boundaries, lights and residents. `market.js`, `trashland.js` and `works.js` dress each zone. `street-kit.js` combines static geometry into local batches. Register solid props with block() and moving subtrees with animate().
+- `street-games.js` assigns each cabinet a catalog ID, position, orientation in quarter-turns, task, dialogue and either meter centres or a path of switch coordinates. The optional last number sets a time limit. New minigames can use the same unlock, take and inspect path. `field-map.js` reads the live layout and collection.
+- Existing save identifiers and the museum-v1 emulator bridge remain stable for returning players. Changing the host, port or site prefix gives the preview a separate local collection.
 
 ## Landfill Coastal Sorting Works
 
-Enter from the Trashland Overlook, pick Landfill in the exhibit directory, or open `./arcade/?room=landfill` from the site root. The 24 × 42 metre yard has three independently timed chutes under an 11 metre gantry. Blue lanes are clear, amber signals a coming change, and a red lane sends visitors back to the safe side of the sorting floor. Follow the ramp to the coast to meet the cook and collect Landfill for the portable player.
+Enter from Print Row by the crane, pick Landfill on the map, or open `./arcade/?room=landfill` from the site root. The 24 × 42 metre yard has three independently timed chutes under an 11 metre gantry. Blue lanes are clear, amber signals a coming change, and a red lane sends visitors back to the safe side of the sorting floor. Follow the ramp to the coast to meet the cook and collect Landfill for the portable player.
 
 `landfill-layout.js` defines the yard in metres and is shared by the browser and the Chisel capture tool. Run `node tools/capture-landfill.cjs <output-dir>` with Node 22+ and Playwright installed. Set `CHROME_BIN` for a system Chrome or install a Playwright Chromium build. The tool writes six 1280 × 720 grayscale 16-bit log-depth PNGs and `cameras.json` with the pinhole poses. Empty pixels are zero. Upload the PNGs with the World Labs CLI, pass the matching camera and PNG asset ID with `zMin` and `zMax` in each `targetFrames` entry, and run `atlasChisel` with `returnDepth: true` to obtain aligned photographs and estimated depth. [Chisel depth-guided generation](https://docs.atlas.worldlabs.ai/depth-guided-generation)
 

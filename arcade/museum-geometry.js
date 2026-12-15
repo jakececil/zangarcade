@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { buildDistrict } from './district-architecture.js?v=4f0198d782a4';
+import { buildDistrict } from './district-architecture.js?v=walk1';
 
 export function museumGeometry({ games, box, plane, material, texture, paper, geometry, requestRender }) {
   const hall = new THREE.Group();
@@ -156,6 +156,7 @@ export function museumGeometry({ games, box, plane, material, texture, paper, ge
       });
     },
     dispose() {
+      district.disposeStreet();
       for (const surface of signMaterials) surface.map.dispose();
       for (const geometry of [bodyGeometry, finGeometry, eyeGeometry]) geometry.dispose();
     }

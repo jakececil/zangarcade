@@ -166,3 +166,43 @@ body[data-mode='play'] .room-identity span, body[data-mode='saving'] .room-ident
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Pocket map. Numbering follows the catalog and carries over to the stop list. */
+#directory-dialog {width:min(750px,96vw);max-height:94dvh;padding:18px;background:#0c1b23;}
+#directory-dialog .inventory-top {margin-bottom:12px}
+.map-body {display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1fr);gap:18px;height:min(72dvh,604px)}
+.map-paper,.map-list {min-height:0;display:flex;flex-direction:column}
+.map-paper {align-items:center;justify-content:center;background:#0a191f;border:1px solid #ffffff20;overflow:hidden}
+#field-map {width:100%;height:calc(100% - 30px);object-fit:contain}
+.map-paper div {font:600 12px system-ui;color:#76f1ef;text-align:center}
+.map-paper span,.map-list .found {color:var(--lime)}
+.map-list strong {color:#ffd68c;text-transform:uppercase;font:700 12px system-ui;letter-spacing:.14em}
+#directory-list {overflow:auto;overscroll-behavior:contain;padding:3px;margin:9px 0 0}
+#directory-list button {min-height:38px;background:#142830;border-color:#65899a54;font-size:14px}
+#directory-list button:is(:focus-visible,:hover) {background:#273e47;color:#ffe091}
+#progress-label:not(:empty) {background:#081425bc;backdrop-filter:blur(5px);padding:6px 10px;border-left:2px solid #c0ee8a;border-radius:2px}
+body[data-district] .interaction {font-size:15px;font-weight:650;background:#0a2029eb;border:1px solid #a9fdd7}
+.entrance {background:linear-gradient(90deg,#070d19eb,#0f162137 67%,#120e2611);backdrop-filter:none;justify-items:start;padding-left:clamp(24px,7vw,140px)}
+.entrance-panel {width:min(100%,440px);background:#101928e8;border-color:#f4bc8229;border-top:3px solid #ffad60;padding:clamp(24px,4vw,38px)}
+.entrance-panel .eyebrow {color:#ffca7b;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.entrance-panel h1 {color:#fff2d6;font-size:clamp(36px,6vw,57px)}
+.entrance-panel .instructions {font-size:14px;color:#c6d7de}
+.entrance-panel .save-note {font-size:12px;margin:12px 0 0}
+@media(max-width:560px){
+  #directory-dialog {padding:10px}
+  #directory-dialog h2 {font-size:19px}
+  .map-body {gap:8px;grid-template-columns:1fr 1fr}
+  #directory-list button {font-size:12px;padding:4px 7px;min-height:44px}
+  .map-paper div {font-size:9px}
+  .entrance {padding:16px;justify-items:center}
+  .museum-tools :is(button, select) {font-size:11px;padding:0 6px}
+  .progress>span {max-width:100%}
+}
+@media(max-height:470px){
+  .entrance {padding:10px 25px;overflow:auto}
+  .entrance-panel {padding:14px 22px}
+  .entrance-panel h1 {font-size:33px;margin:3px 0 7px}
+  .entrance-panel p, .entrance-panel .instructions {font-size:13px;margin:8px 0}
+  .entrance-panel .primary {min-height:42px}
+  .map-body {height:61dvh}
+}
