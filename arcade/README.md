@@ -28,9 +28,27 @@ The pocket map covers 109 connected sections. Select a number or a gold diamond 
 
 The twelve new optional stops are available with `?room=` followed by `laundry`, `hotel`, `orchard`, `baths`, `radio`, `nursery` (Bottle Garden), `nest`, `choir`, `lens`, `records`, `chapel` or `quiet`. The old links still work, including `?room=gongfrog`.
 
+### Cabinet Workshop
+
+Use the map or open one of these local stops.
+
+| Stop | What to try |
+| --- | --- |
+| [Sugar Drum](./?room=sugar-drum) | Stop three candy reels. Each hit locks one reel in place. |
+| [Swamp Rocket](./?room=swamp-rocket) | Run the four buoys, then walk around the machine to see its propeller. |
+| [Specimen Run](./?room=gut-punch-specimen-run) | Step sideways to see the iris follow you. Seal the sample while the eye is open or shut. |
+| [Rent Jelly](./?room=jelly) | Scan the nameplate. Watch the contraction travel from the bell down the eight tentacles. |
+| [Plug Moth](./?room=moth) | Look for the discontinued socket pattern on its wings and scan to trigger a startle response. |
+
+The cabinet screens use title captures from the included GBA games. Collect a cartridge and raise the Field Player to play. No extra emulators run in the street.
+
+The workshop adds six Hunyuan3D-2mv models. Four views condition each reconstruction and six project onto the reduced Blender mesh. The cabinet electronics, moving dials, candy reels and iris live in `cabinet-workshop.js`. The jelly bell, one shared arm mesh and the moth body are separate assets. `living-cultures.js` binds each arm to its own eleven bones and flexes four hinged wing surfaces. The original models remain available while assets load and on a failed request. All workshop assets load by proximity.
+
+Run `node tools/check-workshop.cjs` with Playwright available alongside the neighborhood check. It exercises the three screens, both rigs, reduced-motion behavior, and a sample of tip and stalk positions during scans. The optional first argument is the local site root URL, including the trailing slash.
+
 ### Earning games
 
-- Walk up to the front of a cabinet. If a white pointer is moving, press E, the on-screen prompt or Cross/A while it passes through green. Gold lights above the marquee change to green as you finish the sequence. For Gongfrog, open Express, then strike the gong.
+- Walk up to the front of a cabinet. If a white pointer is moving, press E, the on-screen prompt or Cross/A while it passes through green. Gold lights on the machine change to green as you finish the sequence. For Gongfrog, open Express, then strike the gong.
 - For floor routes, walk over the glowing numbered switches in order. Wrong turns are free. Garden Song repeats its opening note. Swamp Rocket gives you eleven seconds from the first buoy. Step away and back onto the first buoy to retry after a timeout.
 - The cabinet presents the actual cartridge. Interact once more to take it. A selected cartridge travels with you. Discovery and shelf storage persist on this browser and origin. Unfinished challenges and unclaimed rewards last until reload.
 - Landfill, ZONK and Kingfisher retain their interiors and pickup rules. The flat game shelf still gives immediate access to all 20 games.

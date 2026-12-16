@@ -202,10 +202,16 @@ export function streetKit(world, texture, geometry) {
     for(const {mesh,center,radius} of culled)mesh.visible=center.distanceToSquared(camera.position)<(limit+radius)**2;
     for(const a of animations){
       a.o.visible=camera.position.distanceToSquared(a.origin)<a.range*a.range;
-      if(a.o.visible)a.f(t,a.o);
+      if(a.o.visible)a.f(t,a.o,camera);
     }
   }
-  function dispose(){for(const m of materials)m.dispose();for(const m of maps)m.dispose()}
+  let disposed=false;
+  function dispose(){
+    disposed=true;
+    root.traverse(o=>o.skeleton?.dispose());
+    for(const m of materials)m.dispose();
+    for(const m of maps)m.dispose();
+  }
   return {T,V,world,texture,root,roll,materials,mat,geom,group,box,ball,rock,part,cyl,hoop,line,tube,
-    skin,canvasMap,picture,sign,pool,glow,light,lights,animate,block,blocks,batch,tick,dispose};
+    skin,canvasMap,picture,sign,pool,glow,light,lights,animate,block,blocks,batch,tick,dispose,get disposed(){return disposed}};
 }

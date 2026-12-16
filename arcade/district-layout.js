@@ -122,6 +122,7 @@ lab('silent','The Quiet Engine',3,32,106,122,-16);
 lab('echo','Echo Passage',-20,12,122,128,-16);
 lab('reverb','Reverb',-6,-1,115,122,-16);
 export const excursions={
+ jelly:['Rent Jelly',-12,34.8,Math.PI,.221], moth:['Plug Moth',-10,44.7,Math.PI,.197],
  laundry:['Spin Cycle',-55,4,0,.06], hotel:['Eight Minute Hotel',-59,16,0,.045], orchard:['Night Orchard',47,-8,-1.57,.11],
  baths:['Steam Club',66,11,0,.09], radio:['Community Radio',-55,-57,0,.13], nursery:['Bottle Garden',51,-35,-.89,.13],
  nest:['Nest Island',-7,-78,0,.1], choir:['Choir Pit',-45.25,55.5,1.57,.162], lens:['Focusing Chamber',48,51,-1.57,.09],

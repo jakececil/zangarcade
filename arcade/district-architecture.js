@@ -1,12 +1,12 @@
 import * as T from './vendor/three.module.js';
-import {districts,districtDoors,edges,levelAt,floorAt} from './district-layout.js?v=blocks2';
-import {streetKit} from './street-kit.js?v=blocks2';
-import {streetGames} from './street-games.js?v=blocks2';
-import {enamelMarket} from './market.js?v=blocks2';
-import {trashland} from './trashland.js?v=blocks2';
-import {tidalIslands} from './tidal-islands.js?v=blocks2';
-import {nightLife} from './night-life.js?v=blocks2';
-import {gutPunch} from './works.js?v=blocks2';
+import {districts,districtDoors,edges,levelAt,floorAt} from './district-layout.js?v=workshop1';
+import {streetKit} from './street-kit.js?v=workshop1';
+import {streetGames} from './street-games.js?v=workshop1';
+import {enamelMarket} from './market.js?v=workshop1';
+import {trashland} from './trashland.js?v=workshop1';
+import {tidalIslands} from './tidal-islands.js?v=workshop1';
+import {nightLife} from './night-life.js?v=workshop1';
+import {gutPunch} from './works.js?v=workshop1';
 
 export function buildDistrict({world,games,texture,geometry}) {
   const k=streetKit(world,texture,geometry);

@@ -10,8 +10,8 @@ const base=process.argv[2]||'http://127.0.0.1:8786/zangarcade/';
  await p.goto(base+'catalog.json');
  const result=await p.evaluate(async()=>{
  const T=await import('./arcade/vendor/three.module.js');
- const {buildDistrict}=await import('./arcade/district-architecture.js?v=blocks2');
- const {districts,arrivals,cellAt,levelAt,canWalkDistrict}=await import('./arcade/district-layout.js?v=blocks2');
+ const {buildDistrict}=await import('./arcade/district-architecture.js?v=workshop1');
+ const {districts,arrivals,cellAt,levelAt,canWalkDistrict}=await import('./arcade/district-layout.js?v=workshop1');
  const games=(await (await fetch('catalog.json')).json()).games;
  const world=new T.Group(),geometry=new Set(),texture=()=>new T.Texture();
  const {street,blocks,doors}=buildDistrict({world,games,texture,geometry});

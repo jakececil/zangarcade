@@ -1,6 +1,7 @@
 // Gut Punch. The facility grows its own pressure vessels and staff.
-import {ledger,specimen} from './specimens.js?v=blocks2';
-import {organs} from './organs.js?v=blocks2';
+import {livingCulture} from './living-cultures.js?v=workshop1';
+import {ledger,specimen} from './specimens.js?v=workshop1';
+import {organs} from './organs.js?v=workshop1';
 export function gutPunch(k,neighbor,street){
  const cultures=street.cultures=[];
  const {T,group,box,ball,cyl,hoop,rock,line,tube,sign,picture,mat,glow,light,animate,block,pool,roll}=k;
@@ -39,16 +40,20 @@ export function gutPunch(k,neighbor,street){
    const baby=group(0,h*.52,0,0,p);
    specimen(k,baby,id);
    k.batch(baby);
-   const size=Math.min(r*.94,(h-1.82)/2.48);
+   const organism=livingCulture(k,baby,id,x,z);
+   const size=Math.min(r*(organism ? .865 : .94),(h-1.82)/2.48);
    baby.scale.setScalar(size);
    for(const s of [-1,1]){
      box(p,0,.71,s*(r+.09),1.8,.47,.14,ink);
      sign(p,0,.71,s*(r+.17),1.77,.44,name.toUpperCase(),ink,c,'GP  /  '+String(id+1).padStart(2,'0'),s<0?P:0);
-     street.resident(x+s*dx*(r+.11),y+1.39,z+s*dz*(r+.11),name,note,'Scan ');
+     street.resident(x+s*dx*(r+.11),y+1.39,z+s*dz*(r+.11),name,note,'Scan ',()=>{
+       organism?.scan();return {text:name+'  /  '+note};
+     });
    }
-   animate(baby,t=>{
+   animate(baby,(t,_,camera)=>{
+     organism?.tick(t,camera);
      baby.position.y=h*.48+.15*Math.sin(t*(.76+id%4*.16)+x);
-     baby.rotation.set(.12*Math.sin(t*.51+x),(flip<0?P:0)+.44*Math.sin(t*.58+z),.14*Math.sin(t*.73+id));
+     baby.rotation.set((organism ? .068 : .12)*Math.sin(t*.51+x),(flip<0?P:0)+(organism ? .285 : .44)*Math.sin(t*.58+z),.14*Math.sin(t*.73+id));
      baby.scale.y=size*(1+.046*Math.cos(t*1.88+id));
    },39);
    for(let i=0;i<14;i++){
@@ -56,7 +61,7 @@ export function gutPunch(k,neighbor,street){
      const b=ball(p,(roll()-.5)*r,1+roll()*(h-2),r*.73,radius,radius,radius,'!'+c);
      if(i<3)animate(b,t=>b.position.y=.75+(t*.54+i*2.41)%(h-1.47),18);
    }
-   light(x+dx*flip*r*.86,y+h*.57,z+dz*flip*r*.86,c,20,7);
+   light(x+dx*flip*r*.86,y+h*.57,z+dz*flip*r*.86,c,organism?4.8:20,7);
    glow(p,0,h*.41,-flip*r*.79,c,r*3.81);
  }
  for(const x of [-18,18]){
@@ -98,7 +103,7 @@ export function gutPunch(k,neighbor,street){
  ball(heart,0,-.69,0,1.39,1.56,1.47,'#de3762');
  for(let j=0;j<11;j++){
    const a=j*P*2/11,dx=Math.cos(a),dz=Math.sin(a);
-   tube(core,[[dx,4.34,dz],[dx*2.24,6.81,dz*1.92],[dx*1.95,8.1,dz*2],[dx*6,9.34,dz*6]],j%2?.32:.16,j%2?skin:'#ac7380');
+   tube(core,[[dx,4.34,dz],[dx*2.24,6.81,dz*1.92],[dx*1.95,8.1,dz*2],[dx*6,9.34,dz*6]],j%2 ? .32 : .16,j%2?skin:'#ac7380');
    tube(core,[[dx*3.92,.42,dz*3.92],[dx*3,2.78,dz*3],[dx*2.48,4.4,dz*2.48],[dx*1.06,5.34,dz*1.18]],.091,'!#fc80a0');
  }
  animate(heart,t=>heart.scale.setScalar(1+.068*Math.pow(.5+.5*Math.sin(t*4.1),7)),60);

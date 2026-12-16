@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { buildDistrict } from './district-architecture.js?v=blocks2';
+import { buildDistrict } from './district-architecture.js?v=workshop1';
 
 export function museumGeometry({ games, box, plane, material, texture, paper, geometry, requestRender }) {
   const hall = new THREE.Group();

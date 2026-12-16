@@ -1,5 +1,6 @@
-import {fitMachine} from './machine-shop.js?v=blocks2';
-import {floorAt} from './district-layout.js?v=blocks2';
+import {castings,mountCabinet} from './cabinet-workshop.js?v=workshop1';
+import {fitMachine} from './machine-shop.js?v=workshop1';
+import {floorAt} from './district-layout.js?v=workshop1';
 import {loadCartridgeAsset} from './cartridge-assets.js';
 
 // Face the incoming visitor. A route lists actual foot switches in order.
@@ -38,16 +39,18 @@ export function streetGames(k,games){
    const game=games.find(g=>g.id===id);
    if(!game)continue;
    const y=floorAt(x,z), yaw=quarter*Math.PI/2, sx=Math.sin(yaw),sz=Math.cos(yaw);
-   const p=group(x,y,z,yaw), pin=id.includes('pinball')||id==='gongfrog';
+   const cast=castings[id],base=group(x,y,z,yaw);
+   const p=cast?group(0,0,0,0,base):base, pin=id.includes('pinball')||id==='gongfrog';
    const tint=game.shellColors.top, body=game.shellColors.plastic;
    const route=Array.isArray(pattern[0]),point=V(x+sx*.54,y+1.25,z+sz*.54);
    const s={id,game,limit,task,lore,pattern,route,point,p,x,y,z,yaw,step:0,ready:false,lights:[],pads:[],
      arrival:id==='gongfrog'?[.2,-55.8,-.165,.115]:id==='swamp-rocket'?[25.2,-53.8,-.46,.006]:[x+sx*4.4,z+sz*4.4,yaw,.046]};
    sites.push(s);
    fitMachine(k,s,pin);
-   block(x,z,1.26,1.26);
+   const width=cast?.width??1.26;
+   block(x,z,quarter%2?1.26:width,quarter%2?width:1.26);
    if(pin)block(x,z+.88,1.2,1.25);
-   pool(p,0,0,.25,3.2,2.6);
+   pool(base,0,0,.25,3.2,2.6);
    box(p,0,.13,0,1.3,.26,1.12,dark);
    box(p,0,1.08,-.12,1.13,2,.82,'~'+body);
    for(const i of [-1,1]){
@@ -94,8 +97,11 @@ export function streetGames(k,games){
      }
      for(const a of [-1,1])cyl(p,a*.64,2.68,-.41,.054,.68,dark);
    }
+   const panel=cast?mountCabinet(k,s,base,p,cast):p;
+   s.p=base;
    for(let j=0;j<pattern.length;j++) {
-     const lens=ball(p,(j-(pattern.length-1)/2)*.16,2.65,.36,.06,.06,.06,'!'+gold);
+     const radius=cast?(route ? .044 : .026):.06;
+     const lens=ball(panel,(j-(pattern.length-1)/2)*.16,cast?(route?1.32:1.392):2.65,cast ? .501 : .36,radius,radius,radius,'!'+gold);
      lens.userData.dynamic=true;s.lights.push(lens);
    }
    light(x+sx*1.25,y+2.3,z+sz*1.25,tint,5.3,4.8);
@@ -117,9 +123,9 @@ export function streetGames(k,games){
        s.pads.push(seen.get(key));
      }
    }else{
-     box(p,0,1.32,.437,1.1,.18,.068,dark);
-     s.band=box(p,0,1.32,.485,.27,.103,.03,'!'+on);s.band.userData.dynamic=true;
-     s.needle=box(p,0,1.32,.515,.036,.208,.025,'!#fff7ea');s.needle.userData.dynamic=true;
+     if(!cast)box(panel,0,1.32,.437,1.1,.18,.068,dark);
+     s.band=box(panel,0,1.32,.485,.27,cast ? .084 : .103,.03,'!'+on);s.band.userData.dynamic=true;
+     s.needle=box(panel,0,1.32,.515,cast ? .021 : .036,cast ? .147 : .208,.025,'!#fff7ea');s.needle.userData.dynamic=true;
    }
    if(id==='gongfrog'){
      // Drive the diverter and the pearl directly from the two meter hits.
@@ -131,7 +137,7 @@ export function streetGames(k,games){
      s.ripple=hoop(p,0,2.18,-1.52,1.63,.042,'!#fffaa1');
      s.ripple.userData.dynamic=true;s.ripple.visible=false;
    }
-   s.prize=group(0,1.52,pin?1.18:.77,0,p);s.prize.userData.dynamic=true;s.prize.visible=false;
+   s.prize=group(0,1.52,pin?1.18:cast?1.04:.77,0,base);s.prize.userData.dynamic=true;s.prize.visible=false;
    s.stub=box(s.prize,0,0,0,.56,.37,.078,body);
    s.print=picture(s.prize,0,0,.042,.48,.31,'../'+game.cartLabel);
    glow(s.prize,0,0,-.08,gold,1.7);

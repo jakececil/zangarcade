@@ -1,7 +1,7 @@
-import { createRoom } from './room.js?v=blocks2';
-import { excursions } from './district-layout.js?v=blocks2';
-import { drawMap, mapStop } from './field-map.js?v=blocks2';
-import { streetIds } from './street-games.js?v=blocks2';
+import { createRoom } from './room.js?v=workshop1';
+import { excursions } from './district-layout.js?v=workshop1';
+import { drawMap, mapStop } from './field-map.js?v=workshop1';
+import { streetIds } from './street-games.js?v=workshop1';
 import { HOME } from './guts.js?v=apartment1';
 import { HANDHELD_RETURN_BUTTON, stick, watchGamepad } from './gamepads.js?v=af46a223244a';
 
