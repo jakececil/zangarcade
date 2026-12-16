@@ -65,6 +65,8 @@ island('fern','The Bottle Garden',48,72,-49,-32,'yard');
 island('stem','Seed Library',42,48,-51,-41);
 island('pipe','Green Pipe',51,56,-59,-49);
 island('pail','Bucket Run',66,70,-62,-49);
+island('pit','Swamp Rocket  /  Launch apron',20,32,-66.6,-65);
+island('slip','Swamp Rocket  /  Slip 07',22.25,24.35,-72.5,-66.6);
 island('tide','Tide Tables',32,44,-61,-56);
 island('fins','Fin Market',44,66,-74,-59);
 island('catch','Catch of the Day',44,49,-59,-51);
@@ -122,8 +124,11 @@ lab('silent','The Quiet Engine',3,32,106,122,-16);
 lab('echo','Echo Passage',-20,12,122,128,-16);
 lab('reverb','Reverb',-6,-1,115,122,-16);
 export const excursions={
+ slip:['Swamp Rocket • Slip 07',22.66,-68.21,-1.166,-.375],
+ crab:['Badge Crab',12,34.89,Math.PI,.201], moon:['Spare Moon',-6.8,37.85,Math.PI,.214],
+ exchange:['Civic Exchange',-45.36,-5.57,.814,.523], pour:['Second Pour',-12.12,-40.95,3.029,.428],
  jelly:['Rent Jelly',-12,34.8,Math.PI,.221], moth:['Plug Moth',-10,44.7,Math.PI,.197],
- laundry:['Spin Cycle',-55,4,0,.06], hotel:['Eight Minute Hotel',-59,16,0,.045], orchard:['Night Orchard',47,-8,-1.57,.11],
+ laundry:['Spin Cycle',-55,4,0,.06], hotel:['Eight Minute Hotel',-61,15.7,-.908,.126], orchard:['Night Orchard',47,-8,-1.57,.11],
  baths:['Steam Club',66,11,0,.09], radio:['Community Radio',-55,-57,0,.13], nursery:['Bottle Garden',51,-35,-.89,.13],
  nest:['Nest Island',-7,-78,0,.1], choir:['Choir Pit',-45.25,55.5,1.57,.162], lens:['Focusing Chamber',48,51,-1.57,.09],
  records:['Duplicate Records',40,83,-.93,.12], chapel:['Brine Chapel',-29.5,107.4,Math.PI,.17], quiet:['Quiet Engine',6,114,-1.57,.18]

@@ -1,7 +1,7 @@
 // Gut Punch. The facility grows its own pressure vessels and staff.
-import {livingCulture} from './living-cultures.js?v=workshop1';
-import {ledger,specimen} from './specimens.js?v=workshop1';
-import {organs} from './organs.js?v=workshop1';
+import {livingCulture} from './living-cultures.js?v=ship1';
+import {ledger,specimen} from './specimens.js?v=ship1';
+import {organs} from './organs.js?v=ship1';
 export function gutPunch(k,neighbor,street){
  const cultures=street.cultures=[];
  const {T,group,box,ball,cyl,hoop,rock,line,tube,sign,picture,mat,glow,light,animate,block,pool,roll}=k;
@@ -61,7 +61,7 @@ export function gutPunch(k,neighbor,street){
      const b=ball(p,(roll()-.5)*r,1+roll()*(h-2),r*.73,radius,radius,radius,'!'+c);
      if(i<3)animate(b,t=>b.position.y=.75+(t*.54+i*2.41)%(h-1.47),18);
    }
-   light(x+dx*flip*r*.86,y+h*.57,z+dz*flip*r*.86,c,organism?4.8:20,7);
+   light(x+dx*flip*r*.86,y+h*.57,z+dz*flip*r*.86,id===4?'#ffb688':c,organism?4.8:20,7);
    glow(p,0,h*.41,-flip*r*.79,c,r*3.81);
  }
  for(const x of [-18,18]){
@@ -73,10 +73,15 @@ export function gutPunch(k,neighbor,street){
      }
      light(x,y+2.9,z,j%3?teal:coral,10,5);
    }
+   for(const [z,y] of [[34.21,-5.44],[56.97,-5.61],[67.4,-8.12]]){
+     const end=y+(z===67.4?5.8:5.94);
+     for(const s of [-1,1])line(k.root,[x+s*2.18,y,z],[x+s*2.18,end,z],.093,brass);
+     box(k.root,x,y,z,5.78,1.073,.069,ink);
+   }
    sign(k.root,x,-5.42,34.17,5.67,1.14,'GUT PUNCH',ink,teal,x<0?'01   /   NURSERY':'02   /   DISPATCH',P);
    sign(k.root,x,-5.71,34.28,5.83,.71,'↑    ENAMEL MARKET',ink,bone);
-   sign(k.root,x,-5.63,56.97,5.78,.94,'↓   LOWER MANAGEMENT',ink,coral,'LEVEL  –12',P);
-   sign(k.root,x,-8.2,67.4,5.79,.85,'↑    RETURN TO NURSERY',ink,teal);
+   sign(k.root,x,-5.63,56.914,5.78,.94,'↓   LOWER MANAGEMENT',ink,coral,'LEVEL  –12',P);
+   sign(k.root,x,-8.2,67.456,5.79,.85,'↑    RETURN TO NURSERY',ink,teal);
    for(let i=0;i<4;i++)light(x,-7-i,58+i*2.68,i%2?coral:teal,12,6);
  }
  for(const [x,z,r] of [[-12,39,1.56],[-6.8,42,1.1],[-10,49,1.76],[-15,51,1.18],[12,39,1.73],[7.8,48,1.45],[14,53,1.16],[24,43,1.96]]){
@@ -113,6 +118,12 @@ export function gutPunch(k,neighbor,street){
    glow(core,0,4,s*1.79,coral,7);
    for(const z of [37,54])box(k.root,0,-8.978,z,34,.04,.068,'!'+teal);
  }
+ for(const side of [-1,1]){
+   line(k.root,[side*3.54,-5,55.156],[side*3.54,.55,55.156],.107,brass);
+   line(k.root,[side*3.54,-7.26,77.52],[side*3.54,-2.4,77.52],.107,brass);
+ }
+ box(k.root,0,-5.21,55.201,8.7,2,.18,ink);
+ box(k.root,0,-7.44,77.52,8.63,1.75,.18,ink);
  sign(k.root,0,-5.21,55.1,8.61,1.88,'BACKFLOW',ink,coral,'←   LOWER MANAGEMENT   →',P);
  // Two rows of desks, grown to fit a single employee.
  for(const side of [-1,1]){

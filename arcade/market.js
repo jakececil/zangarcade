@@ -22,6 +22,33 @@ export function enamelMarket(k,neighbor) {
        }
      }
    }
+   // Three local building types share a shopfront at street level.
+   if(!back&&x<0){
+     // Scalloped, projecting loggias with brass railings and planted terraces.
+     for(let j=0;j<Math.floor((h-4.72)/2.5);j++){
+       const y=5.46+j*2.5,dx=(j%2?1:-1)*.62;
+       box(p,dx,y,d/2+.24,w-.88,.284,1.526,'#bf7959');
+       for(const a of [-1,1]){
+         const u=dx+a*(w/2-.46);
+         cyl(p,u,y,d/2+.22,.771,.286,'#bf7959',16);
+         hoop(p,u,y+.656,d/2+.22,.741,.039,trim,true);
+         cyl(p,u,y+.699,d/2+.21,.48,1.162,ink,20);
+         cyl(p,u,y+.828,d/2+.21,.511,.32,'!'+trim,20);
+       }
+       for(let n=0;n<14;n++)cyl(p,dx+(n-6.5)*.438,y+.44,d/2+.948,.029,.636,ink,6);
+       box(p,dx,y+.681,d/2+.945,5.93,.067,.078,'#e7aa67');
+       for(let n=0;n<4;n++)ball(p,dx+n*.353-1.49,y+.48,d/2+.697,.302,.34,.288,'#568e66');
+     }
+   }else if(!back){
+     const height=h-4.7;
+     for(let j=-4;j<=4;j++){
+       const off=.56+.27*Math.cos(j*1.57);
+       box(p,j*.775,4.82+height*.5,d/2+.275,.204,height+.49,off*1.65,'#a7b3bc');
+       box(p,j*.775,4.82+height*.5,d/2+.294+off*.825,.052,height+.53,.053,'!'+trim);
+     }
+     box(p,0,h+.318,0,w+.72,.655,d+2.069,'#28223e');
+     for(const a of [-1,1])cyl(p,a*1.733,h+1.297,.103,1.082,1.789,ink,20);
+   }
    box(p,0,h+.4,0,w*.66,1.35,d*.6,ink);
    cyl(p,w*.25,h+2.4,0,.055,5,ink);
    ball(p,w*.25,h+4.9,0,.12,.12,.12,'!'+pink);
@@ -60,6 +87,7 @@ export function enamelMarket(k,neighbor) {
    const tx=Math.sin(dir*P/2),tz=Math.cos(dir*P/2);
    light(x+tx*3.35,2.7,z+tz*3.35,tint,17,6);
    const blade=group(-2.8,7,2.84,-.36,p);
+   for(const y of [5.7,8.28])box(p,-2.8,y,2.298,.324,.215,1.23,ink);
    box(blade,0,0,0,1.48,4.05,.32,ink);
    for(let i=0;i<3;i++)sign(blade,0,1.32-1.32*i,.18,1.31,1.28,title.replace(/\s/g,'')[i],tint,ink);
    return p;
@@ -82,7 +110,31 @@ export function enamelMarket(k,neighbor) {
    box(car,j*6.25,-.66,0,6.03,.11,2.11,'!'+aqua);
    for(let i=-2;i<=2;i++)box(car,j*6.25+i*1.13,.05,0,.87,.75,2.085,'!'+cream);
  }
- animate(car,t=>{car.position.x=(t*5)%90-45},65);
+ for(let i=-1;i<=1;i++){
+   for(const a of [-1,1]){
+     box(car,i*6.25+a*1.97,-1.068,0,.89,.24,1.834,ink);
+     box(car,i*6.25,a*.799,1.047,5.88,.055,.048,'!'+lemon);
+   }
+   if(i<1)box(car,i*6.25+3.12,.018,0,.313,1.628,1.464,ink);
+ }
+ k.batch(car);
+ animate(car,t=>{car.position.x=20.33*Math.sin(t*.222)},72);
+ // Trestles, cross-heads and stops. The end coaches stay on the rails.
+ for(const x of [-30.65,-19.72,-10.35,0,10.35,19.72,30.65]){
+   box(root,x,6.293,-7.16,.667,.394,2.504,ink);
+   if(!x){
+     box(root,0,6.26,-7.16,20.7,.558,.514,'#463446');
+     continue;
+   }
+   box(root,x,3.054,-7.16,.434,6.124,.662,'#534051');
+   box(root,x,.726,-7.16,.68,1.444,.839,'#db8258');
+   block(x,-7.16,.684,.843);
+   for(const s of [-1,1]){
+     line(root,[x,4.52,-7.16],[x+s*1.768,6.52,-7.16],.141,ink,8);
+     box(root,x,3.729,-7.16+s*.34,.091,3.567,.047,'!'+lemon);
+   }
+   if(Math.abs(x)>30)box(root,x,7.149,-7.16,.42,.612,2.123,'#e25343');
+ }
  for(const s of [-1,1]){
    for(const z of [-6,5.5]){
      const x=s*4.24;
@@ -96,6 +148,9 @@ export function enamelMarket(k,neighbor) {
      for(let j=0;j<4;j++)box(root,x-s*.8,.57+j*.53,z+.36,.055,.18,.36,'!'+tones[j]);
      block(x,z,1.53,1.46);
    }
+   box(root,s*5.837,2.966,6.6,.229,.621,6.728,ink);
+   box(root,s*5.98,5.855,-.16,.203,.191,11.781,ink);
+   for(const z of [-5.6,5.4])line(root,[s*4.24,4.982,z],[s*5.98,5.86,z],.107,ink);
    sign(root,s*5.72,2.97,6.6,6.7,.57,s===1?'PICK UP  /  001—020':'RETURNS   /   NO EYE CONTACT',ink,lemon,'',-s*P/2);
    // Rail-side illuminated strips and a phone-sized lane for foot traffic.
    for(const x of [2.65,2.82])box(root,s*x,.014,.9,.048,.015,21.7,'!'+(s===1?aqua:pink));
@@ -121,14 +176,28 @@ export function enamelMarket(k,neighbor) {
    const ring=hoop(p,0,4.15,0,2.15,.065,'!'+lemon);
    animate(ring,t=>{ring.rotation.set(.7*s,t*.56*s,.54)});
  }
- sign(p,0,4.25,2.4,6.42,1.7,'Z A N G',ink,lemon,'ENAMEL MARKET     /     OPEN  25 HRS');
- sign(p,0,2.92,2.38,6.03,.69,'←   TRASHLAND    •    TRASHLAND   →',aqua,ink);
+ for(const a of [-1,1]){
+   line(p,[a*1.3,.885,.955],[a*2.73,3.43,2.21],.129,ink);
+   line(p,[a*1.51,3.79,0],[a*2.73,4.827,2.21],.109,ink);
+ }
+ box(p,0,4.48,2.285,6.54,1.784,.215,ink);
+ box(p,0,3.231,2.282,5.173,.793,.176,ink);
+ sign(p,0,4.48,2.4,6.42,1.7,'Z A N G',ink,lemon,'ENAMEL MARKET     /     OPEN  25 HRS');
+ sign(p,0,3.231,2.38,5.02,.69,'←   TRASHLAND    •    TRASHLAND   →',aqua,ink);
  light(0,3.2,-8.4,aqua,27,9);
  for(const s of [-1,1]){
    const x=18*s;
    sign(root,x,3.86,-15.92,6.2,1.1,s===-1?'PICKER’S RISE':'FREIGHT RAMP',ink,lemon,s===-1?'↑    LANDFILL   /   LIGHTHOUSE':'↑    SWAMP ROCKET   /   GONGFROG');
    sign(root,x,3.6,11.89,6.34,1.22,'↓  GUT PUNCH',ink,aqua,'INTAKE   /   KEEP BREATHING',P);
-   for(const signZ of [-15.98,11.98])box(root,x,4.35,signZ,6.1,.18,.51,ink);
+   for(const signZ of [-15.98,11.98]){
+     box(root,x,4.35,signZ,6.454,.18,.51,ink);
+     for(const side of [-1,1]){
+       const dx=x+side*3.047;
+       box(root,dx,2.145,signZ,.25,4.421,.49,ink);
+       block(dx,signZ,.25,.47);
+       line(root,[dx,2.53,signZ],[x+side*2.31,3.473,signZ],.091,ink);
+     }
+   }
    sign(root,x,3.35,-15.93,5.53,.64,'↓   ZANG   /   ENAMEL MARKET',lemon,ink,'',P);
    sign(root,x,3.4,12.13,5.7,.7,'↑   ZANG   /   APARTMENTS',aqua,ink);
  }
@@ -139,6 +208,7 @@ export function enamelMarket(k,neighbor) {
    box(root,18.25+i*11.52,.036,-9.84,.086,.014,7.5,cream);
  }
  hoop(root,24,.052,-9.85,1.53,.038,cream,true);
+ for(const s of [-1,1])line(root,[25+s*1.562,5.686,-15.88],[25+s*1.168,3.71,-14.211],.11,ink);
  box(root,25,3.97,-14.12,3.7,2,.18,'#eebf97');
  box(root,25,3.97,-14.01,1.7,1.03,.06,ink);
  hoop(root,25,3.41,-13.34,.62,.062,'!'+pink,true);
@@ -173,6 +243,7 @@ export function enamelMarket(k,neighbor) {
  }
  cyl(root,27.3,.13,5.15,.28,.039,ink);cyl(root,27.3,1.27,5.15,.03,2.4,cream);
  box(root,27.83,2.16,5.15,1.03,.48,.06,pink);
+ for(const s of [-1,1])box(root,25+s*.617,.144,4.37,.242,.342,.489,ink);
  hoop(root,25,1.24,4.37,1.15,.11,'!'+lemon);
  for(let i=0;i<3;i++){
    const x=[-24,-28,-23][i],z=[-10,-6,-3][i];
@@ -181,6 +252,10 @@ export function enamelMarket(k,neighbor) {
    cyl(root,x-1.78,1.54,z,.072,3.07,ink);block(x-1.78,z,.15,.15);
    pool(root,x,.01,z,6.1,6.1,ink,.91);
    for(let j=0;j<8;j++)line(root,[x,3.57,z],[x+2.52*Math.cos(j*P/4),2.93,z+2.52*Math.sin(j*P/4)],.035,cream);
+ }
+ for(const [x,h] of [[-15,4.61],[-8,5]]){
+   box(root,x,h,-9.55,.188,.194,7.38,ink);
+   for(const z of [-13,-6]){cyl(root,x,h/2,z,.102,h,ink);block(x,z,.209,.209)}
  }
  for(let i=0;i<8;i++)tube(root,[[-15,4.61,-13+i],[-11,3.27,-9+i*.28],[-8,5,-13+i]],.029,'!'+tones[i%5]);
  for(let i=0;i<3;i++){
@@ -198,6 +273,7 @@ export function enamelMarket(k,neighbor) {
      box(a,s*.793,1.25,.424,.087,2.4,.166,ink);
      k.skin(a,s*.83,1.32,0,.79,2.13,'grille',1,2,cream,s*P/2);
    }
+   for(const s of [-1,1])box(a,s*.611,2.868,-.111,.083,1.169,.131,ink);
    picture(a,0,3.86,0,1.81,1.81,'./art/'+['fizz','spin','nap'][i]+'.webp');
    box(a,0,3.86,-.11,1.85,1.85,.17,ink);
    box(a,.39,.66,.47,.49,.25,.083,ink);
@@ -244,6 +320,8 @@ export function enamelMarket(k,neighbor) {
    for(let n=0;n<3;n++)tube(stall,[[n*.075-.19,1.22,.26],[n*.08-.24,1.38,.24],[n*.079-.18,1.51,.26]],.01,'#efb880');
    light(x,2.21,9.58,peach,4.8,3.2);
  }
+ for(const x of [-11.72,-26.23])for(const a of [-1,1])
+   line(root,[x+a*1.76,3.36,10.349],[x+a*1.76,4.23,12.026],.092,ink);
  for(const x of [-11.72,-26.23])sign(root,x,3.26,10.23,5.03,1.17,'QUIET DINING',ink,lemon,'RANKED    /    AUDIENCE SOLD SEPARATELY',P);
  neighbor(-3.36,3.94,.5,'Pip','You can pay to hide your score. Your neighbours can pay more to see it.',pink);
  neighbor(10,-9,0,'Miki','The last train home is a display model. I’ve been timing it.',aqua);

@@ -3,6 +3,8 @@ import {loadCartridgeAsset} from './cartridge-assets.js';
 // Measurements on the baked meshes in metres. Origin is the centre of the foot.
 // CRT = centre height, front depth, width, height and tilt. Deck = y, z, width.
 export const castings={
+ 'the-weather-engine':{key:'weather',width:1.54,crt:[1.67,.197,.584,.452,-.054],deck:[1.062,.646,.887]},
+ 'garden-song':{key:'garden',width:1.58,crt:[1.699,.132,.625,.476,-.117],deck:[1.1,.64,.74]},
  'sugar-drum':{key:'sugar',width:1.49,crt:[1.55,.144,.647,.444,0],deck:[.963,.625,.92]},
  'swamp-rocket':{key:'swamp',width:1.62,crt:[1.66,.268,.597,.433,-.124],deck:[.932,.663,.78]},
  'gut-punch-specimen-run':{key:'specimen',width:1.59,crt:[1.802,.176,.671,.488,-.044],deck:[1.19,.635,.94]}
@@ -108,6 +110,8 @@ function sentinel(k,p,s){
 }
 
 const controls={
+ garden:[1.218,.414,.927,.253,-.267,.083,.124,'#157459'],
+ weather:[1.214,.453,.966,.286,-.253,.102,.115,'#21396a'],
  // height, depth, width, slope, stick x, first button x, spacing, label plate
  sugar:[1.122,.419,.988,.31,-.302,.117,.129,'#b63756'],
  swamp:[1.098,.475,.804,.298,-.235,.061,.114,'#ab3819'],
@@ -130,7 +134,7 @@ function controlDeck(k,shell,key){
    const bx=b+spacing*i;
    k.cyl(p,bx,.017,.012,.056,.034,rubber,20);
    k.hoop(p,bx,.036,.012,.046,.006,metal,true);
-   k.ball(p,bx,.04,.012,.042,.017,.042,key==='sugar'?['#ffda67','#64f9ce','#fb3547'][i]:'#ff433a');
+   k.ball(p,bx,.04,.012,.042,.017,.042,key==='sugar'?['#ffda67','#64f9ce','#fb3547'][i]:key==='garden'?'#ffcd41':key==='weather'?'#fff1bb':'#ff433a');
  }
  k.batch(p);
  // Separate the title glass from the sloping deck with a raised sill.
@@ -150,6 +154,11 @@ function controlDeck(k,shell,key){
      k.box(needle,0,.024,0,.007,.077,.007,'!#ff722d');
      k.ball(gauge,0,0,.036,.013,.013,.007,metal);
    }
+ }else if(key==='garden'||key==='weather'){
+   const weather=key==='weather',h=weather?1.342:1.329,z=weather ? .271 : .209;
+   k.box(ledge,0,h,z-.033,.748,.119,.081,metal);
+   k.sign(ledge,0,h,z+.013,.712,.101,weather?'VENT BEFORE REUSE':'CHOIR ENGINE',
+     weather?'#192449':'#193529','#ffe7ac');
  }else{
    const candy=key==='sugar',h=candy?1.214:1.427,d=candy ? .211 : .263;
    k.box(ledge,0,h,d-.038,.795,.147,.077,metal);
@@ -177,7 +186,41 @@ function instrument(k,p,cast,s){
  }
  k.batch(p);
 }
-const mechanics={sugar:drums,swamp:propeller,specimen:sentinel};
+function barometer(k,p,s){
+ const dial=k.group(0,2.602,.269,0,p);
+ k.cyl(dial,0,0,0,.188,.046,'#fddeb1',32).rotation.x=Math.PI/2;
+ k.hoop(dial,0,0,.031,.188,.017,'#8b5b30');
+ for(let i=-8;i<=8;i++){
+   const tick=k.group(0,0,.024,0,dial);tick.rotation.z=i*.226;
+   k.box(tick,0,.149,0,.007,i%2 ? .019 : .036,.006,i<-4?'#e44723':'#263040');
+ }
+ const needle=k.group(0,0,.042,0,dial);needle.userData.dynamic=true;
+ k.box(needle,0,.054,0,.014,.184,.014,'#4f162e');
+ k.ball(needle,0,0,.014,.017,.017,.017,'#5e341d');
+ k.batch(dial);
+ const fire=k.glow(p,0,.649,.484,'#ff6926',.654);
+ return (t,dt)=>{
+   needle.rotation.z=1.51-1.359*s.step+.123*Math.sin(t*2.8)+.45*Math.exp(-dt*6);
+   fire.scale.setScalar(.682+.091*Math.sin(17*t)+.12*s.step+.48*Math.exp(-dt*4));
+ };
+}
+function pipeOrgan(k,p,s){
+ const keys=[];
+ for(let i=0;i<13;i++){
+   const key=k.group((i-6)*.069,1.016,.436,0,p);
+   k.box(key,0,-.047,.059,.064,.092,.191,'#ffebc2');
+   if(![2,6,9,12].includes(i))k.box(key,.033,.015,.032,.04,.061,.155,'#24161c');
+   keys.push(key);
+ }
+ const reeds=[];
+ for(let i=0;i<5;i++)reeds.push(k.glow(p,(i-2)*.139,2.86-.094*Math.abs(i-2),.253,'#ffd86b',.3));
+ return t=>{
+   const melody=[0,4,7,12],note=melody[(s.step+3)%4];
+   for(const [i,q] of keys.entries())q.rotation.x=s.step&&i===note ? .29 : .042*Math.cos(4*t+i);
+   for(const [i,m] of reeds.entries())m.scale.setScalar((s.step===i ? .61 : .182)+.067*Math.cos(t*6+i));
+ };
+}
+const mechanics={sugar:drums,swamp:propeller,specimen:sentinel,garden:pipeOrgan,weather:barometer};
 
 export function mountCabinet(k,s,base,legacy,cast){
  k.batch(legacy);
@@ -196,14 +239,15 @@ export function mountCabinet(k,s,base,legacy,cast){
        if(!o.isMesh)return;
        o.castShadow=o.receiveShadow=true;
        const m=o.material=k.mat(o.material.clone());
-       m.roughness=.62;m.metalness=.12;m.color.setScalar(.77);
+       m.roughness=.62;m.metalness=.12;
+       m.color.setScalar(cast.key==='weather' ? .56 : .77);
        if(m.isMeshPhysicalMaterial)m.clearcoat=.06;
      });
      shell.add(body);
      monitor(k,shell,cast);
      const dials=controlDeck(k,shell,cast.key);
      drive=mechanics[cast.key](k,shell,s,dials);
-     legacy.visible=false;shell.visible=true;
+     legacy.visible=false;shell.visible=true;s.glass=cast.crt;
    }).catch(error=>console.warn('Using original cabinet for '+s.id,error));
  },65);
  const [height,depth,width]=cast.deck;

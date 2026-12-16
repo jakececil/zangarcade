@@ -1,7 +1,6 @@
-import {castings,mountCabinet} from './cabinet-workshop.js?v=workshop1';
-import {fitMachine} from './machine-shop.js?v=workshop1';
-import {floorAt} from './district-layout.js?v=workshop1';
-import {loadCartridgeAsset} from './cartridge-assets.js';
+import {castings,mountCabinet} from './cabinet-workshop.js?v=ship1';
+import {fitMachine} from './machine-shop.js?v=ship1';
+import {floorAt} from './district-layout.js?v=ship1';
 
 // Face the incoming visitor. A route lists actual foot switches in order.
 // A meter lists the centre of each success interval in machine coordinates.
@@ -29,7 +28,7 @@ export function streetGames(k,games){
  const {T,V,group,box,cyl,ball,sign,hoop,glow,light,pool,block,picture}=k;
  const sites=[], pads=[], residents=[];
  const dark='#16202c',milk='#fff2ce',gold='#ffc656',on='#bcff75';
- let found=new Set(),active,seconds=0,lastPad,disposed=false;
+ let found=new Set(),active,seconds=0,lastPad;
  const hits=new Map();
  k.shot=id=>seconds-(hits.get(id)??-10);
  function resident(x,y,z,name,speech,verb='Talk to ',trigger){
@@ -137,21 +136,14 @@ export function streetGames(k,games){
      s.ripple=hoop(p,0,2.18,-1.52,1.63,.042,'!#fffaa1');
      s.ripple.userData.dynamic=true;s.ripple.visible=false;
    }
-   s.prize=group(0,1.52,pin?1.18:cast?1.04:.77,0,base);s.prize.userData.dynamic=true;s.prize.visible=false;
-   s.stub=box(s.prize,0,0,0,.56,.37,.078,body);
-   s.print=picture(s.prize,0,0,.042,.48,.31,'../'+game.cartLabel);
-   glow(s.prize,0,0,-.08,gold,1.7);
+   // Keep the original poster while idle. During play the emulated surface
+   // sits on the recessed glass, or on this bezel for an older cabinet.
+   s.bezel=box(base,0,1.61,.421,.955,.669,.099,dark);
+   s.bezel.userData.dynamic=true;s.bezel.visible=false;
  }
- function unlock(s){
-   s.ready=true;s.issued=seconds;s.prize.visible=true;
-   if(s.game.cartridgeModel)loadCartridgeAsset(s.game.cartridgeModel).then(asset=>{
-     if(disposed)return;
-     const mesh=asset.clone(true);mesh.scale.setScalar(1.42);s.prize.add(mesh);s.stub.visible=s.print.visible=false;
-   }).catch(()=>{});
- }
+ function unlock(s){s.ready=true;s.issued=seconds}
  function action(s){
-   if(found.has(s.id))return 'Inspect '+s.game.title;
-   if(s.ready)return 'Take '+s.game.title;
+   if(found.has(s.id)||s.ready)return 'Play '+s.game.title;
    if(s.route)return 'Read route  ·  '+s.game.title;
    return s.id==='gongfrog'?(s.step?'Strike gong':'Open Express'):s.task;
  }
@@ -162,8 +154,7 @@ export function streetGames(k,games){
    if(local)return local.trigger?.()??{text:local.speech};
    const s=sites.find(s=>id==='play:'+s.id);
    if(!s)return;
-   if(found.has(s.id))return {inspect:s.game};
-   if(s.ready)return {take:s.game};
+   if(found.has(s.id)||s.ready)return {play:s.game};
    if(s.route)return {text:s.lore+' '+hint(s)};
    if(seconds < (s.cooldown||0))return;
    s.cooldown=seconds+.30;
@@ -171,7 +162,7 @@ export function streetGames(k,games){
    hits.set(s.id,seconds);
    s.step++;
    if(s.step===s.pattern.length)unlock(s);
-   return {text:s.ready?s.lore+'  Take your cartridge.':(s.id==='gongfrog'?'Express open. Strike the gong on green.':s.step+' / '+s.pattern.length+' locked. '+hint(s)),note:s.ready?784:523};
+   return {text:s.ready?s.lore+'  Play the game, then exit for your cartridge.':(s.id==='gongfrog'?'Express open. Strike the gong on green.':s.step+' / '+s.pattern.length+' locked. '+hint(s)),note:s.ready?784:523};
  }
  function tick(dt,camera,notify){
    seconds+=dt;
@@ -195,7 +186,7 @@ export function streetGames(k,games){
          if(!s.step)s.start=seconds;
          s.step++;
          if(s.step===s.pattern.length){
-           unlock(s);notify(s.game.title+'  /  Cartridge ready. Return to the machine.',784);
+           unlock(s);notify(s.game.title+'  /  Cabinet unlocked. Return to play.',784);
          }else notify(s.task+'  /  '+s.step+' of '+s.pattern.length+'. Next is '+s.pads[s.step].letter+'.',260*Math.pow(2,s.step/5));
        }else notify(s.task+'  /  Look for green '+s.pads[s.step].letter+'.',138);
      }
@@ -206,12 +197,6 @@ export function streetGames(k,games){
      if(s.point.distanceToSquared(pos)>43*43)continue;
      const done=found.has(s.id);
      for(const [j,l] of s.lights.entries())l.material=kPaint(done?'#79b2b1':j<s.step?on:gold);
-     s.prize.visible=s.ready&&!done;
-     if(s.prize.visible){
-       const progress=Math.min(1,(seconds-s.issued)*2.4);
-       s.prize.position.y=1.52+.07*Math.sin(seconds*3)-.44*(1-progress)**2;
-       s.prize.rotation.y=(progress-1)*Math.PI*2;
-     }
      if(s.pearl){
        const u=s.step===1?.28+.72*s.phase:.305*s.phase;
        if(Number.isFinite(u))s.rail.getPoint(u,s.pearl.position);
@@ -237,15 +222,15 @@ export function streetGames(k,games){
  function kPaint(c){if(!colors.has(c))colors.set(c,k.mat(new T.MeshBasicMaterial({color:c,toneMapped:false})));return colors.get(c)}
  function status(){
    const s=active;if(!s||found.has(s.id))return '';
-   if(s.ready)return s.game.title+'  /  Take the cartridge at the cabinet.';
+   if(s.ready)return s.game.title+'  /  Play the cabinet, then exit to collect.';
    const timer=s.limit&&s.step?' · '+Math.ceil(s.limit-seconds+s.start)+'s':'';
    return s.task+'  '+s.step+'/'+s.pattern.length+timer+'   ·   '+hint(s);
  }
- return {sites,resident,use,tick,status,dispose(){disposed=true},
+ return {sites,resident,use,tick,status,
    targets(pos){return [...residents,...sites.filter(s=>{
      const dx=pos.x-s.x,dz=pos.z-s.z;
      return Math.abs(dx)<4 && Math.abs(dz)<4 && dx*Math.sin(s.yaw)+dz*Math.cos(s.yaw)>.64;
    }).map(s=>({id:'play:'+s.id,point:s.point,label:action(s)}))]},
-   setFound(ids){found=ids;for(const s of sites)if(found.has(s.id))s.prize.visible=false}
+   setFound(ids){found=ids}
  };
 }

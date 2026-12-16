@@ -1,4 +1,4 @@
-import {districts,excursions,arrivals} from './district-layout.js?v=workshop1';
+import {districts,excursions,arrivals} from './district-layout.js?v=ship1';
 
 // Select the nearest stop in canvas coordinates, accounting for letterboxing.
 export function mapStop(canvas,{doors,sites},event){

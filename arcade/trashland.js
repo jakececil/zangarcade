@@ -1,5 +1,6 @@
 // A tidal commons built out of things that no longer have a warranty.
-export function trashland(k,neighbor){
+import {slipway} from './slipway.js?v=ship1';
+export function trashland(k,neighbor,street){
  const {T,V,group,box,ball,rock,cyl,hoop,tube,line,pool,sign,picture,mat,geom,glow,block,light,animate,roll}=k;
  const P=Math.PI, gold='#ffc451', moss='#6c9c52', rust='#a44f32', green='#215759', dark='#313440', ivory='#ffdeb0';
  const r=group(0,3.5,0);
@@ -60,6 +61,7 @@ export function trashland(k,neighbor){
    for(let i=0;i<6;i++)box(p,1.58,.34+i*.51,1.63,.56,.092,.25,green);
  }
  for(const [i,x] of [-28,-13,1,12,29].entries()){
+   if(x===-13)continue;
    pod(x,-33.08,0,P,[rust,'#56b4a2','#efa555','#ea8861','#82b4aa'][i],i+1);
    if(i%2===0)pod(x,-33.08,4,P-.5,'#e1a86b',i+7);
  }
@@ -112,13 +114,14 @@ export function trashland(k,neighbor){
      const a=j*1.26,dx=Math.cos(a),dz=Math.sin(a);
      tube(p,[[dx*1.63,0,dz*1.63],[dx*.29,1.65,dz*.32],[-.12,h*.6,0],[dx*1.72,h*.89,dz*1.78]],.16+roll()*.15,'#514237',10);
      for(let i=0;i<4;i++)rock(p,dx*1.89+roll(),h*.91+roll()*1.47,dz*1.89,2.36,1.53,2.36,['#3d6461','#4c774a','#95ae45','#789643'][i]);
-     line(p,[dx*2.52,h*.85,dz*2.45],[dx*2.52,h*.47-roll(),dz*2.45],.068,'#78914e');
+     line(p,[dx*2.096,h*.94+.61,dz*2.096],[dx*2.52,h*.47-roll(),dz*2.45],.068,'#78914e');
    }
  }
- for(const [x,z] of [[-15,-49],[-8,-54],[5,-52],[15,-44],[12,-64],[19,-69],[35,-52],[33,-46],[-36,-55],[-18,-65],[-5,-72],[3,-74],[26,-73],[-19,-53],[8,-44],[39,-66],[-17,-72],[-36,-69]])tree(x,z,5+roll()*6);
+ for(const [x,z] of [[-15,-49],[-8,-54],[5,-52],[15,-44],[12,-64],[16.7,-70.5],[35,-52],[33,-46],[-36,-55],[-18,-65],[-5,-72],[3,-74],[27,-77],[-19,-53],[8,-44],[39,-66],[-17,-72],[-36,-69]])tree(x,z,5+roll()*6);
  for(let i=0;i<245;i++){
    const x=roll()*74-37,z=-44-roll()*30;
    const p=group(x,-.828,z,roll()*P,r);
+   if(x>18.7&&x<33.5&&z<-66)p.position.z-=10;
    cyl(p,0,0,0,.32+roll()*.59,.058,moss,9);
    if(i%3===0)for(let j=0;j<6;j++)rock(p,.16*Math.sin(j),.155,.16*Math.cos(j),.135,.225,.138,j%2?'#ffb5a0':'#ff7b8c').rotation.z=Math.sin(j)*.6;
  }
@@ -192,17 +195,7 @@ export function trashland(k,neighbor){
  cyl(shrine,0,2.1,1.26,1.48,.23,'#bc7331',36).rotation.x=P/2;
  for(const q of [.5,1.14,1.39])hoop(shrine,0,2.1,1.44,q,.067,gold);
  ball(shrine,0,2.1,1.47,.46,.46,.24,gold);light(2,5.3,-64.1,gold,31,9);
- for(let i=0;i<3;i++){
-   const hull=group(20+i*5.1,0,-68-i%2,-.35+i*.29,r);
-   ball(hull,0,0,0,1.02,.63,2.69,[gold,rust,green][i]);
-   ball(hull,0,.32,0,.81,.34,1.72,dark);
-   for(const s of [-1,1]){
-     line(hull,[s*.78,.52,-1.34],[s*.78,.52,-2.7],.19,'#84533c');
-     hoop(hull,s*.78,.52,-2.7,.23,.073,ivory);
-   }
-   box(hull,0,.72,-.02,.82,.58,.37,ivory).rotation.x=-.25;
-   animate(hull,t=>{hull.position.y=-.52+.064*Math.sin(t*2+i);hull.rotation.z=.059*Math.sin(t+i)});
- }
+ slipway(k,street);
  for(const a of [-1,1])cyl(r,25+a*5,2.46,-64.75,.11,5.16,rust);
  sign(r,25,4.26,-64.74,10.28,1.22,'S W A M P    R O C K E T',gold,dark,'SCRAP CLASS     /     NO FACTORY HULLS');
  for(let j=0;j<16;j++)box(r,20.5+j*.61,3.42,-64.76,.61,.37,.045,j%2?dark:ivory);

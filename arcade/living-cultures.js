@@ -1,6 +1,8 @@
 import {loadCartridgeAsset} from './cartridge-assets.js';
 
 const specimens={
+ 1:{parts:[],assemble:spareMoon},
+ 4:{parts:['crab'],assemble:badgeCrab},
  0:{parts:['jelly','arm'],assemble:jellyfish},
  2:{parts:['moth'],assemble:plugMoth}
 };
@@ -220,5 +222,150 @@ function plugMoth(k,p,body){
    bulb.scale.setScalar(.081+.009*Math.sin(cycle)+.024*startle);
    animal.rotation.x=.265+.048*Math.sin(cycle-.8)+.25*startle;
    animal.rotation.y=.084*Math.sin(1.82*t);
+ };
+}
+
+function badgeCrab(k,p,shell){
+ const {group,ball,line,hoop,sign,box}=k;
+ const body=bodyMesh(k,shell),rust='#ba3929',orange='#f57e3d',cream='#ffdc8c',seal='#40172a';
+ p.add(body);body.position.y=.022;
+ body.traverse(o=>{if(o.isMesh){
+   o.material.color.setScalar(.75);
+   o.material.emissiveIntensity=1.46;
+ }});
+ const legs=[],pincers=[],eyes=[];
+ for(const side of [-1,1]){
+   const eye=group(side*.231,-.022,.455,side*.204,body);
+   ball(eye,0,0,.007,.097,.104,.078,'#220e20');
+   hoop(eye,0,0,.041,.085,.008,'#ffc264');
+   ball(eye,-.031,.033,.078,.022,.026,.015,'!#ffefd4');
+   ball(eye,.017,.044,.082,.009,.011,.009,'!#fff7e7');
+   k.batch(eye);eyes.push(eye);
+ }
+ for(const side of [-1,1]){
+   for(let i=0;i<4;i++){
+     const limb=group(side*(.42-.026*Math.abs(i-1.5)),-.129,.283-i*.198,side*(i-1.5)*.403,p);
+     limb.name='Walking leg';
+     const joint=group(side*.305,-.099,0,0,limb);
+     line(limb,[0,0,0],[side*.305,-.099,0],.067,rust,12,1.166);
+     ball(limb,side*.144,-.037,0,.094,.076,.083,orange);
+     ball(joint,0,0,0,.087,.096,.092,cream);
+     line(joint,[0,0,0],[side*.057,-.292,.061],.067,orange,12,.69);
+     line(joint,[side*.057,-.292,.061],[-side*.068,-.442,.146],.05,rust,12,.149);
+     for(let j=0;j<3;j++)ball(joint,side*(.047+.017*j),-.062-j*.082,.063,.023,.039,.037,cream);
+     k.batch(joint);joint.userData.dynamic=true;
+     k.batch(limb);
+     legs.push({limb,joint,i,side});
+   }
+   const arm=group(side*.371,-.163,.167,0,p);
+   arm.name='Clearance claw';
+   line(arm,[0,0,0],[side*.206,-.18,.202],.086,rust,12,1.09);
+   ball(arm,side*.206,-.18,.202,.106,.103,.122,orange);
+   line(arm,[side*.206,-.18,.202],[side*.281,.121,.266],.083,cream,10,1.09);
+   const hand=group(side*.282,.22,.269,0,arm);
+   hand.scale.setScalar(side===-1 ? .866 : 1.066);
+   ball(hand,0,0,0,.186,.209,.154,rust);
+   ball(hand,0,.06,.037,.162,.186,.14,orange);
+   for(let j=0;j<4;j++)ball(hand,side*.127,-.051+j*.04,.111,.025,.026,.023,cream);
+   const thumb=group(-side*.049,.092,0,0,hand);
+   for(const s of [-1,1]){
+     const finger=s===1?hand:thumb;
+     const base=s===1 ? .088 : 0;
+     const x=s*side;
+     k.tube(finger,[[x*.058,base,.013],[x*.116,base+.147,.01],[x*.087,base+.26,.035],[x*.037,base+.307,.076]],.068,rust,10);
+     line(finger,[x*.077,base+.237,.048],[x*.009,base+.367,.1],.065,cream,10,.12);
+   }
+   if(side===1){
+     hoop(hand,0,-.164,.036,.126,.02,'#d7ad51',true);
+     box(hand,0,-.122,.19,.261,.158,.032,'#ffe3a4');
+     sign(hand,0,-.12,.21,.245,.145,'A+',seal,'#fff2bd');
+   }
+   k.batch(thumb);thumb.userData.dynamic=true;k.batch(hand);hand.userData.dynamic=true;k.batch(arm);
+   pincers.push({arm,hand,thumb,side});
+ }
+ p.rotation.x=.273;
+ return (t,alert)=>{
+   const hurry=t*4.8;
+   for(const eye of eyes)eye.scale.y=1-.76*Math.max(0,Math.cos(t*1.96))**94;
+   p.rotation.y=.156*Math.sin(1.46*t);
+   body.rotation.z=.037*Math.sin(hurry);
+   body.position.y=.023+.019*Math.sin(hurry*2)+alert*.091;
+   for(const {limb,joint,i,side} of legs){
+     const phase=hurry+i*1.557+side*1.6;
+     limb.rotation.z=side*(.24*Math.sin(phase)-.163*alert);
+     joint.rotation.x=.24*Math.cos(phase)+.47*alert;
+   }
+   for(const {arm,hand,thumb,side} of pincers){
+     arm.rotation.x=-.218-.22*Math.cos(t*1.62+side)-alert*.41;
+     arm.rotation.z=side*(.126*Math.sin(2.18*t)+alert*.557);
+     hand.rotation.z=-side*(.255+.166*Math.sin(t*2.6));
+     thumb.rotation.z=side*(.23+.292*Math.sin(t*3.51+side)+alert*.351);
+   }
+ };
+}
+
+// Spare Moon's star charts and craters are part of the shell itself.
+function spareMoon(k,p){
+ const {T,group,ball,hoop}=k;
+ const g=k.geom(new T.SphereGeometry(.629,108,72)),pos=g.attributes.position;
+ const craters=[];
+ for(let i=0;i<71;i++){
+   const y=(i+.5)/35.5-1,r=Math.sqrt(1-y*y);
+   const point=k.V(r*Math.sin(i*2.39996),y,r*Math.cos(i*2.39996));
+   if(point.z<.71)craters.push([point,.071+.126*(.5+.5*Math.cos(7.31*i))]);
+ }
+ const v=k.V(),rgb=new Float32Array(pos.count*3);
+ for(let i=0;i<pos.count;i++){
+   v.fromBufferAttribute(pos,i).normalize();
+   let h=.629,shade=1;
+   for(const [center,r] of craters){
+     const dist=center.distanceTo(v)/r;
+     if(dist>1.36)continue;
+     const edge=Math.exp(-((dist-1)**2)*48);
+     h+=r*(edge*.113-.192*Math.max(0,1-dist*dist));
+     shade*=1+edge*.235-.48*Math.max(0,1-dist**2);
+   }
+   const tone=shade*(.815+.107*Math.sin(32*v.y+v.x*18+Math.sin(v.z*8)*4)+.055*Math.sin(v.x*56));
+   pos.setXYZ(i,v.x*h,v.y*h,v.z*h);
+   rgb.set([tone,tone*.771,tone*.584],i*3);
+ }
+ g.setAttribute('color',new T.BufferAttribute(rgb,3));
+ g.computeVertexNormals();
+ const mat=k.mat(new T.MeshStandardMaterial({vertexColors:true,metalness:.19,roughness:.58,emissive:'#503034'}));
+ p.add(new T.Mesh(g,mat));
+ const orbit=group(0,0,0,0,p),eye=group(0,.069,.536,0,p);
+ orbit.name='Spare Moon / orbit';
+ hoop(orbit,0,0,0,.836,.023,'!#ffbf54');
+ hoop(orbit,0,0,0,.919,.013,'#d49544');
+ for(let j=0;j<48;j++){
+   const a=j*Math.PI/24,u=.88*Math.sin(a),v=.88*Math.cos(a);
+   k.box(orbit,u,v,0,.017,j%6 ? .021 : .086,.021,'!#ffdc89').rotation.z=-a;
+ }
+ for(const s of [-1,1]){
+   const rock=group(s*.871,0,0,0,orbit);
+   const size=s>0 ? .151 : .085;
+   ball(rock,0,0,0,size,size,size,s>0?'#da6743':'!#a6eeff');
+   if(s>0)hoop(rock,0,0,0,.185,.014,'#ffd574').rotation.x=1.095;
+ }
+ k.batch(orbit);
+ ball(eye,0,0,0,.363,.352,.162,'#421c3b');
+ hoop(eye,0,0,.052,.366,.045,'#d29248');
+ hoop(eye,0,0,.092,.304,.025,'!#fff7b2');
+ ball(eye,0,0,.083,.282,.266,.112,'#ffedcd');
+ const iris=group(0,0,.18,0,eye);
+ ball(iris,0,0,0,.182,.182,.074,'#282038');
+ hoop(iris,0,0,.038,.151,.019,'!#f97b54');
+ ball(iris,-.061,.077,.07,.038,.039,.018,'!#ffffff');
+ ball(iris,.04,.051,.071,.017,.017,.012,'!#ffffff');
+ k.batch(iris);iris.userData.dynamic=true;
+ k.batch(eye);
+ k.tube(p,[[-.078,-.347,.523],[0,-.31,.534],[.078,-.347,.523]],.024,'#402232');
+ p.rotation.x=.239;
+ return (t,alert)=>{
+   orbit.rotation.set(1.16+.55*alert,.4*Math.sin(t*.784),t*.73);
+   eye.scale.y=1-.846*Math.max(0,Math.cos(1.641*t))**66;
+   iris.position.x=.064*Math.sin(t*1.181);
+   iris.position.y=.044*Math.cos(t*1.181);
+   mat.color.setRGB(1,.84+alert*.23,.684+alert*.838);
  };
 }

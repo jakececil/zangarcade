@@ -1,7 +1,7 @@
-import { createRoom } from './room.js?v=workshop1';
-import { excursions } from './district-layout.js?v=workshop1';
-import { drawMap, mapStop } from './field-map.js?v=workshop1';
-import { streetIds } from './street-games.js?v=workshop1';
+import { createRoom } from './room.js?v=ship1';
+import { excursions } from './district-layout.js?v=ship1';
+import { drawMap, mapStop } from './field-map.js?v=ship1';
+import { streetIds } from './street-games.js?v=ship1';
 import { HOME } from './guts.js?v=apartment1';
 import { HANDHELD_RETURN_BUTTON, stick, watchGamepad } from './gamepads.js?v=af46a223244a';
 
@@ -68,6 +68,9 @@ function streetMessage(text,note,passive=false){
     updateProgress();
     return;
   }
+  announceReward(text,note);
+}
+function announceReward(text,note){
   messageUntil=performance.now()+(note&&note<500?1750:4400);
   announcement.textContent=progressLabel.textContent=text;
   if(note && audio?.state==='running'){
@@ -79,13 +82,14 @@ function streetMessage(text,note,passive=false){
       o.connect(gain).connect(audio.destination);o.start();o.stop(audio.currentTime+.87);
     }
   }
-  setTimeout(()=>{if(!exhibit && performance.now()>=messageUntil)updateProgress()},Math.max(0,messageUntil-performance.now())+45);
+  setTimeout(()=>{if(performance.now()>=messageUntil)updateProgress()},Math.max(0,messageUntil-performance.now())+45);
 }
 function travel(id){
   changeExhibit(id===HOME.id?HOME:streetIds.has(id)?undefined:games.get(id),id||'corridor');
 }
 let cartridge;
 let playerGame;
+let cabinetSession;
 let leaveForShelf = false;
 let mode = 'loading';
 let cartState = 'on-desk';
@@ -128,17 +132,23 @@ function setMode(next) {
 function updateProgress() {
   atlasLink.hidden = exhibit?.id !== 'landfill';
   const carried = cartridge ? `${cartridge.title} ${cartState === 'inserted' ? 'seated' : 'in hand'}. ` : '';
-  if (!exhibit && performance.now()<messageUntil) return;
+  if (performance.now()<messageUntil) return;
   if (!exhibit) progressLabel.textContent = streetHint || carried.trimEnd();
   else if (exhibit === HOME) progressLabel.textContent = discovered.size > shelved.size ? 'Box your new cartridges at the shelf on the right.' : 'Turn around to go outside. The collection shelf is on your right.';
   else if (exhibit.id === 'kingfisher') {
     progressLabel.textContent = carried + (progress.open ? 'The floor grate is open.' : `${progress.catches} / 10 fish saved. Catch ten to open the floor grate.`);
   } else if (exhibit.id === 'landfill') {
-    progressLabel.textContent = carried || 'Cross the sorting lanes on blue. The cartridge is down by the coast.';
-  } else progressLabel.textContent = carried || exhibit.blurb || `Find the ${exhibit.title} cartridge.`;
+    progressLabel.textContent = carried || 'Cross the sorting lanes on blue. Play the cabinet down by the coast.';
+  } else progressLabel.textContent = carried || exhibit.blurb || `Find the ${exhibit.title} cabinet.`;
 }
 
 function updatePlayerLabel() {
+  if(cabinetSession){
+    const title=cabinetSession.game.title;
+    playerState.textContent=!gameRunning?'Starting '+title+'…':
+      discovered.has(cabinetSession.game.id)?title+'  /  Free play':title+'  /  Exit to collect';
+    return;
+  }
   if (!gameRunning) playerState.textContent = 'Choose Start Game on the screen.';
   else if (playerGame?.id === 'kingfisher') playerState.textContent = progress.open ? 'Ten fish saved. The grate is open.' : `${progress.catches} / 10 fish saved`;
   else playerState.textContent = playerGame.title;
@@ -172,7 +182,7 @@ function playerRoom() {
 
 function updateInteraction() {
   interactButton.disabled = mode !== 'room' || !target || inventoryDialog.open || directoryDialog.open;
-  interactButton.textContent = (target && document.body.hasAttribute('data-district') && !document.body.hasAttribute('data-gamepad') && !matchMedia('(pointer:coarse)').matches ? 'E   ·   ' + target.label : target?.label) || (!exhibit ? 'Explore the neighborhood' : exhibit === HOME ? 'Approach the couch or shelf' : discovered.has(exhibit.id) ? 'Explore the room' : 'Approach the cartridge');
+  interactButton.textContent = (target && document.body.hasAttribute('data-district') && !document.body.hasAttribute('data-gamepad') && !matchMedia('(pointer:coarse)').matches ? 'E   ·   ' + target.label : target?.label) || (!exhibit ? 'Explore the neighborhood' : exhibit === HOME ? 'Approach the couch or shelf' : discovered.has(exhibit.id) ? 'Explore the room' : 'Approach the cabinet');
   raiseButton.disabled = !cartridge || mode !== 'room';
   const inspectable = inspectionChoice();
   inspectButton.hidden = !inspectable;
@@ -211,7 +221,6 @@ function loadCollection(visit) {
     for (const id of data?.shelved || []) if (discovered.has(id)) shelved.add(id);
   } catch {}
   if (visit?.cartridge && games.has(visit.cartridge)) discovered.add(visit.cartridge);
-  if (progress.catches) discovered.add('kingfisher');
   updateCollection();
 }
 
@@ -230,7 +239,7 @@ function renderInventory() {
     image.src = new URL(game.cover, base);
     image.alt = '';
     title.textContent = game.title;
-    state.textContent = shelved.has(game.id) ? 'Boxed' : 'Found';
+    state.textContent = shelved.has(game.id) ? 'Boxed' : 'Earned';
     button.append(image, title, state);
     button.addEventListener('click', () => {
       takeCartridge(game);
@@ -239,7 +248,7 @@ function renderInventory() {
     li.append(button);
     inventoryList.append(li);
   }
-  document.getElementById('inventory-count').textContent = `${discovered.size} of ${games.size} found`;
+  document.getElementById('inventory-count').textContent = `${discovered.size} of ${games.size} collected`;
   document.getElementById('inventory-empty').hidden = discovered.size > 0;
   inventoryPlay.disabled = !cartridge;
 }
@@ -384,35 +393,49 @@ function fitScreen(rect) {
   Object.assign(iframe.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
 }
 
-async function raiseHandheld() {
-  if (mode !== 'room' || !cartridge || room.getState().transitioning) return;
+function loadGame(game){
+  if(playerGame===game)return;
+  playerGame=game;
+  gameRunning=gameReady=false;
+  const url=new URL('../play.html',location.href);
+  url.searchParams.set('game',game.id);
+  url.searchParams.set('room',playerRoom());
+  iframe.src=url.href;
+}
+
+function raiseHandheld(){
+  if(cartridge)return startSession(cartridge,false);
+}
+
+async function startSession(game,atCabinet){
+  if(mode!=='room'||!game||room.getState().transitioning)return;
   unlockAudio();
   setRun(false);
-  const inserting = cartState === 'held';
-  cartState = 'inserted';
+  room.setInputEnabled(false);
+  const inserting=!atCabinet&&cartState==='held';
+  if(atCabinet){
+    cabinetSession={game,started:false};
+    document.body.setAttribute('data-cabinet','');
+    document.body.style.setProperty('--cabinet-trim',game.shellColors?.top||'#ffc97e');
+  }else cartState='inserted';
   setMode('docking');
-  lowerButton.disabled = true;
-  playerState.textContent = inserting ? `Seating ${cartridge.title}…` : 'Raising handheld…';
-  if (playerGame !== cartridge) {
-    playerGame = cartridge;
-    gameRunning = false;
-    gameReady = false;
-    const url = new URL('../play.html', location.href);
-    url.searchParams.set('game', playerGame.id);
-    url.searchParams.set('room', playerRoom());
-    iframe.title = `${playerGame.title} handheld`;
-    iframe.src = url.href;
-  }
-  await room.dock();
-  if (inserting) click();
-  iframe.hidden = false;
+  lowerButton.disabled=true;
+  playHud.setAttribute('aria-label',atCabinet?'Cabinet controls':'Handheld controls');
+  lowerButton.innerHTML=atCabinet?lowerLabel.replace('Lower handheld','Exit cabinet'):lowerLabel;
+  playerState.textContent=atCabinet?'Starting '+game.title+'…':inserting?'Seating '+game.title+'…':'Raising handheld…';
+  iframe.title=game.title+(atCabinet?' arcade cabinet':' handheld');
+  loadGame(game);
+  if(atCabinet)await room.enterCabinet(game);
+  else await room.dock();
+  if(inserting||atCabinet)click();
+  iframe.hidden=false;
   setMode('play');
-  lowerButton.disabled = false;
-  lowerButton.innerHTML = lowerLabel;
+  lowerButton.disabled=false;
   updatePlayerLabel();
-  send('resume');
+  if(gameRunning)send('resume');
+  else if(atCabinet&&gameReady)send('start');
   iframe.focus();
-  if (leaveForShelf) lowerHandheld();
+  if(leaveForShelf)lowerHandheld();
 }
 
 async function interact(id) {
@@ -420,11 +443,8 @@ async function interact(id) {
   if (id.startsWith('play:') || id.startsWith('talk:')) {
     unlockAudio();
     const result=room.useStreet(id);
-    if(result?.inspect)openInspection(result.inspect);
-    else if(result?.take){
-      discovered.add(result.take.id);updateCollection();takeCartridge(result.take);
-      streetMessage(result.take.title+' acquired. Raise the handheld to play here.',660);
-    }else if(result?.text)streetMessage(result.text,result.note);
+    if(result?.play)await startSession(result.play,true);
+    else if(result?.text)streetMessage(result.text,result.note);
     return;
   }
   if (id.startsWith('door:')) changeExhibit(games.get(id.slice(5)));
@@ -436,14 +456,8 @@ async function interact(id) {
     setMode('seated');
     watchButton.focus({ preventScroll: true });
   }
-  else if (id === 'inspect-cart') openInspection(exhibit);
-  else if (id === 'cart' && exhibit && !discovered.has(exhibit.id)) {
-    unlockAudio();
-    discovered.add(exhibit.id);
-    updateCollection();
-    takeCartridge(exhibit);
-    announcement.textContent = `${cartridge.title} added to your inventory.`;
-    progressLabel.textContent = `${cartridge.title} acquired. Raise your handheld to play here.`;
+  else if (id === 'cart' && exhibit && exhibit!==HOME) {
+    await startSession(exhibit,true);
   } else if (id === 'store') {
     for (const gameId of discovered) shelved.add(gameId);
     updateCollection();
@@ -535,11 +549,25 @@ async function returnToRoom(error = '') {
   iframe.hidden = true;
   releaseInputs();
   setMode('returning');
-  await room.undock();
+  const session=cabinetSession;
+  if(session){
+    await room.leaveCabinet();
+    cabinetSession=undefined;
+    document.body.removeAttribute('data-cabinet');
+  }else await room.undock();
   setMode('room');
   room.setInputEnabled(true);
   if (error) warn(error);
   updateProgress();
+  if(session?.started&&!discovered.has(session.game.id)){
+    const game=session.game;
+    discovered.add(game.id);
+    updateCollection();
+    takeCartridge(game);
+    room.deliverCartridge(game);
+    const text=game.title+' cartridge earned. Raise the handheld to keep playing.';
+    announceReward(text,784);
+  }
   if (leaveForShelf && !error) location.assign(shelfLink.href);
   leaveForShelf = false;
   canvas.focus({ preventScroll: true });
@@ -550,6 +578,15 @@ function lowerHandheld() {
   setMode('saving');
   releaseInputs();
   lowerButton.disabled = true;
+  // The user backed out before the core started. Destroy the pending frame
+  // so a late ready/running event cannot start audio or award a cartridge.
+  if(cabinetSession&&!gameRunning){
+    iframe.src='about:blank';
+    playerGame=undefined;
+    gameReady=false;
+    returnToRoom();
+    return;
+  }
   lowerButton.textContent = 'Saving cartridge…';
   playerState.textContent = 'Finishing the cartridge save…';
   send('lower');
@@ -561,15 +598,24 @@ window.addEventListener('message', event => {
   const message = event.data;
   if (message?.type !== 'zang-room-player' || message.room !== playerRoom() || message.game !== playerGame?.id) return;
   if (message.save && playerGame.id === 'kingfisher') acceptSave(message.save);
-  if (message.event === 'ready') { gameReady = true; updatePlayerLabel(); }
-  if (message.event === 'running') { gameRunning = true; updatePlayerLabel(); }
-  if (mode === 'play' && message.event === 'controls' &&
+  if (message.event === 'ready') {
+    gameReady=true;updatePlayerLabel();
+    if(cabinetSession&&mode==='play')send('start');
+  }
+  if(message.event==='running'){
+    gameRunning=true;
+    // EJS_onGameStart fires after the ROM has booted. Neither iframe load
+    // nor the emulator's ready-to-start event counts toward the collection.
+    if(cabinetSession?.game===playerGame&&mode==='play')cabinetSession.started=true;
+    updatePlayerLabel();
+  }
+  if (!cabinetSession && mode === 'play' && message.event === 'controls' &&
       Number.isInteger(message.mask) && message.mask >= 0 && message.mask <= 0xfff) room.setHandheldControls(message.mask);
-  if (mode === 'play' && message.event === 'display-light' && Array.isArray(message.edges) && message.edges.length === 6 &&
+  if (!cabinetSession && mode === 'play' && message.event === 'display-light' && Array.isArray(message.edges) && message.edges.length === 6 &&
       message.edges.every(value => Number.isInteger(value) && value >= 0 && value <= 255)) room.setDisplayLight(message.edges);
   if (message.event === 'request-lower') lowerHandheld();
   if (message.event === 'lowered' && mode === 'saving') returnToRoom(message.error || '');
-  if (message.event === 'error') playerState.textContent = message.error || 'The cartridge could not start. Lower the handheld to return.';
+  if (message.event === 'error') playerState.textContent = message.error || 'The game could not start. Exit and try again.';
 });
 
 function enterWorld() {

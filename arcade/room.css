@@ -211,3 +211,28 @@ body[data-district] .interaction {font-size:15px;font-weight:650;background:#0a2
   .entrance-panel .primary {min-height:42px}
   .map-body {height:61dvh}
 }
+
+/* The live emulator sits on the physical CRT. Touch controls stay outside
+   the game image in portrait and along its sides in short landscape views. */
+body[data-cabinet] .room-header { visibility:hidden; }
+body[data-cabinet] #handheld-screen {
+  border-radius: 2.2% / 3.3%;
+  box-shadow:0 0 0 5px #090d13, 0 0 0 7px #605453, 0 0 0 14px #12111a, 0 0 33px 6px #04050b;
+}
+body[data-cabinet] .play-bar {
+  top:max(12px, env(safe-area-inset-top));
+  margin:auto; max-width:1060px;
+}
+body[data-cabinet] #player-state, body[data-cabinet] .play-keyboard {
+  width:fit-content; max-width:64%; padding:8px 13px; border-radius:5px;
+  background:#080d17ee; color:#fff7e2; font-weight:650;
+}
+body[data-cabinet] #player-state {border-left:4px solid var(--cabinet-trim);}
+body[data-cabinet] .play-keyboard {margin:auto;max-width:92%;bottom:9px;}
+body[data-cabinet] #lower-handheld {background:#10131aed;color:#fff8e8;border-color:var(--cabinet-trim);}
+@media(max-height:550px){
+  body[data-cabinet] .play-bar {top:4px;}
+  body[data-cabinet] .play-keyboard {display:none;}
+  body[data-cabinet] #player-state {font-size:11px;padding:5px 9px;}
+  body[data-cabinet] #lower-handheld {font-size:12px;padding:6px 10px;}
+}

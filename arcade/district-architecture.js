@@ -1,12 +1,12 @@
 import * as T from './vendor/three.module.js';
-import {districts,districtDoors,edges,levelAt,floorAt} from './district-layout.js?v=workshop1';
-import {streetKit} from './street-kit.js?v=workshop1';
-import {streetGames} from './street-games.js?v=workshop1';
-import {enamelMarket} from './market.js?v=workshop1';
-import {trashland} from './trashland.js?v=workshop1';
-import {tidalIslands} from './tidal-islands.js?v=workshop1';
-import {nightLife} from './night-life.js?v=workshop1';
-import {gutPunch} from './works.js?v=workshop1';
+import {districts,districtDoors,edges,levelAt,floorAt} from './district-layout.js?v=ship1';
+import {streetKit} from './street-kit.js?v=ship1';
+import {streetGames} from './street-games.js?v=ship1';
+import {enamelMarket} from './market.js?v=ship1';
+import {trashland} from './trashland.js?v=ship1';
+import {tidalIslands} from './tidal-islands.js?v=ship1';
+import {nightLife} from './night-life.js?v=ship1';
+import {gutPunch} from './works.js?v=ship1';
 
 export function buildDistrict({world,games,texture,geometry}) {
   const k=streetKit(world,texture,geometry);
@@ -96,6 +96,9 @@ export function buildDistrict({world,games,texture,geometry}) {
           box(p,i,tall*.51,.04,.16,tall,.16,low?'#533348':'#262943');
           box(p,i,2,.13,.053,2.65,.03,low?'!#7fefc7':'!#ffad67');
         }
+      }else if(c.id==='slip'&&X){
+        box(p,0,.049,0,L,.157,.217,'#69513a');
+        for(let i=-L/2+.16;i<L/2;i+=.42)box(p,i,.133,0,.255,.026,.187,'#ffac52');
       }else{
         for(let i=-L/2+.18;i<L/2;i+=2.45){
           if(c.id==='print'&&ex+Math.cos(angle)*i<-28.6&&ez===-42)continue;
@@ -151,7 +154,7 @@ export function buildDistrict({world,games,texture,geometry}) {
     [2,'QUIET','Six minutes of silence. Your neighbours will hear a short advertisement.']
   ])street.resident(12+i*1.82,1.33,-5.44,name,text,'Sample ');
   enamelMarket(k,neighbor);
-  trashland(k,neighbor);
+  trashland(k,neighbor,street);
   gutPunch(k,neighbor,street);
   nightLife(k,neighbor,street);
   tidalIslands(k,neighbor,street);
@@ -182,5 +185,5 @@ export function buildDistrict({world,games,texture,geometry}) {
     if(hint!==lastHint){notify(hint,null,true);lastHint=hint}
   }
   return {doors,street,blocks:k.blocks,lights:k.lights,ambient,sun,skyColor,atmosphere,tickStreet,
-    disposeStreet(){street.dispose();k.dispose();sun.shadow.dispose()}};
+    disposeStreet(){k.dispose();sun.shadow.dispose()}};
 }

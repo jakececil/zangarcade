@@ -10,8 +10,8 @@ const base=process.argv[2]||'http://127.0.0.1:8786/zangarcade/';
  await p.goto(base+'catalog.json');
  const result=await p.evaluate(async()=>{
  const T=await import('./arcade/vendor/three.module.js');
- const {buildDistrict}=await import('./arcade/district-architecture.js?v=workshop1');
- const {districts,arrivals,cellAt,levelAt,canWalkDistrict}=await import('./arcade/district-layout.js?v=workshop1');
+ const {buildDistrict}=await import('./arcade/district-architecture.js?v=ship1');
+ const {districts,arrivals,cellAt,levelAt,canWalkDistrict}=await import('./arcade/district-layout.js?v=ship1');
  const games=(await (await fetch('catalog.json')).json()).games;
  const world=new T.Group(),geometry=new Set(),texture=()=>new T.Texture();
  const {street,blocks,doors}=buildDistrict({world,games,texture,geometry});
@@ -80,7 +80,7 @@ const base=process.argv[2]||'http://127.0.0.1:8786/zangarcade/';
        }else if(Math.abs(s.phase-s.pattern[s.step])<.1)street.use('play:'+s.id);
      }
    }
-   if(street.use('play:'+s.id)?.take?.id!==s.id)errors.push('no reward '+s.id);
+   if(street.use('play:'+s.id)?.play?.id!==s.id)errors.push('no cabinet '+s.id);
  }
  return {errors,sections:districts.length,tanks:seen.size,spots:visited.size,area:visited.size/16,games:games.length,doors:doors.length,sites:street.sites.length,pads:street.sites.flatMap(s=>s.pads).length,blocks:blocks.length};
  });

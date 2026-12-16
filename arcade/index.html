@@ -8,8 +8,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; connect-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob: data:; frame-src 'self' https://www.youtube-nocookie.com">
   <title>Neighborhood | ZANG Arcade</title>
   <link rel="icon" href="../art/brand/zang-favicon.png" type="image/png">
-  <link rel="stylesheet" href="./room.css?v=workshop1">
-  <script type="module" src="./main.js?v=workshop1"></script>
+  <link rel="stylesheet" href="./room.css?v=ship1">
+  <script type="module" src="./main.js?v=ship1"></script>
 </head>
 <body data-mode="loading">
   <canvas id="room" tabindex="0" aria-label="ZANG Arcade. Use arrow keys or WASD to walk, drag or press M to look, and E to interact."></canvas>
@@ -22,7 +22,7 @@
     <div class="entrance-panel">
       <p class="eyebrow">ZANG Arcade</p>
       <h1 id="entrance-title">After Hours</h1>
-      <p>Take the long way home. Wander ZANG’s night streets, cross the wetlands of Trashland or follow the pipes down into Gut Punch. Earn cartridges and play anywhere.</p>
+      <p>Take the long way home. Wander ZANG’s night streets, cross the wetlands of Trashland or follow the pipes down into Gut Punch. Unlock a cabinet, play, then exit to earn its cartridge.</p>
       <p class="instructions desktop-help">Walk with WASD or arrows. Drag to look. Press E to interact, Tab for the map, and H for the handheld.</p>
       <p class="instructions touch-help">Use the walking pad. Drag the room to look. Tap to interact.</p>
       <p class="instructions gamepad-help">Press Cross / A to enter. Left stick walks, right stick looks.</p>
@@ -58,7 +58,7 @@
   <dialog id="inventory-dialog" class="museum-dialog" aria-labelledby="inventory-title">
     <div class="inventory-top"><div><h2 id="inventory-title">Cartridges</h2><p id="inventory-count"></p></div><button id="inventory-close" type="button">Close</button></div>
     <ul id="inventory-list"></ul>
-    <p id="inventory-empty">Try a glowing cabinet in Enamel Market.</p>
+    <p id="inventory-empty">Try Sugar Drum in Enamel Market. Play the cabinet and exit to collect your first cartridge.</p>
     <div class="inventory-bottom"><button id="inventory-home" type="button">Apartment</button><button id="inventory-play" class="primary" type="button" disabled>Raise handheld</button></div>
   </dialog>
 

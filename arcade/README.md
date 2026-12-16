@@ -14,11 +14,11 @@ In the apartment, approach the couch and press E, tap the interaction button, or
 
 The couch and television use four-view Hunyuan3D-2mv meshes with Blender-baked surface art. `tools/cartridge-pipeline/bake-apartment-prop.py` exports the web models. The window is an illustration of the neighborhood at dusk.
 
-Discovered cartridges persist under `zang-arcade:<site-path>:museum-collection-v1`. Bring them to the living-room shelf and use **Box new cartridges**. Once stored, face an individual box and interact to pull it out and load its title into your portable selection. Earlier visitors keep their last selected cartridge, and a saved Kingfisher catch also preserves discovery. Undergrowth Advance uses a translucent amber shell with a visible board and contacts.
+Discovered cartridges persist under `zang-arcade:<site-path>:museum-collection-v1`. Bring them to the living-room shelf and use **Box new cartridges**. Once stored, face an individual box and interact to pull it out and load its title into your portable selection. Earlier visitors keep their saved collection and last selected cartridge. Fish saved in Kingfisher still count toward the floor grate. Undergrowth Advance uses a translucent amber shell with a visible board and contacts.
 
 ## Three neighborhoods
 
-The pocket map covers 109 connected sections. Select a number or a gold diamond to find it in the travel list, then select the name to go there. You can still play all twenty games from the shelf. The amber outline follows the selected destination.
+The pocket map covers 111 connected sections. Select a number or a gold diamond to find it in the travel list, then select the name to go there. You can still play all twenty games from the shelf. The amber outline follows the selected destination.
 
 **ZANG, 0 m.** Step outside 604 and follow the parcel lanes. The first side street after the two shops leads west to Spin Cycle. Pass the laundry drums and the Eight Minute Hotel to descend straight to Molt Ward. East of Moth Club, the Night Orchard and Steam Club hide a second path into Respiration.
 
@@ -26,7 +26,7 @@ The pocket map covers 109 connected sections. Select a number or a gold diamond 
 
 **Gut Punch, −9 m, −12 m and −16 m.** Two inner intakes flank the nursery and the living pump. Scan a tank's nameplate to read its record. Follow the western ribs to sound seven pipes in Choir Pit, or head east to Double Iris. Below Lower Management, pass through Internal Mail and choose either descent. The Hymn and Echo Passage connect the chapel and the Quiet Engine.
 
-The twelve new optional stops are available with `?room=` followed by `laundry`, `hotel`, `orchard`, `baths`, `radio`, `nursery` (Bottle Garden), `nest`, `choir`, `lens`, `records`, `chapel` or `quiet`. The old links still work, including `?room=gongfrog`.
+Twelve optional stops are available with `?room=` followed by `laundry`, `hotel`, `orchard`, `baths`, `radio`, `nursery` (Bottle Garden), `nest`, `choir`, `lens`, `records`, `chapel` or `quiet`. The old links still work, including `?room=gongfrog`.
 
 ### Cabinet Workshop
 
@@ -37,34 +37,43 @@ Use the map or open one of these local stops.
 | [Sugar Drum](./?room=sugar-drum) | Stop three candy reels. Each hit locks one reel in place. |
 | [Swamp Rocket](./?room=swamp-rocket) | Run the four buoys, then walk around the machine to see its propeller. |
 | [Specimen Run](./?room=gut-punch-specimen-run) | Step sideways to see the iris follow you. Seal the sample while the eye is open or shut. |
+| [Garden Song](./?room=garden-song) | Play the root organ and return to the opening note. |
+| [The Weather Engine](./?room=the-weather-engine) | Balance the boiler gauge. |
+| [Slip 07](./?room=slip) | Rev Tub 07 from the dock. The three racers stay moored. |
+| [Eight Minute Hotel](./?room=hotel) | Ring the bell below the sleeping pods. |
+| [Civic Exchange](./?room=exchange) | Visit the application kiosk under the concrete fins. |
+| [Second Pour](./?room=pour) | Buzz the apartments made from detergent jugs. |
+| [Badge Crab](./?room=crab) | Scan to see the crab salute with its claws. |
+| [Spare Moon](./?room=moon) | Watch the orbit change when you scan the tank. |
 | [Rent Jelly](./?room=jelly) | Scan the nameplate. Watch the contraction travel from the bell down the eight tentacles. |
 | [Plug Moth](./?room=moth) | Look for the discontinued socket pattern on its wings and scan to trigger a startle response. |
 
-The cabinet screens use title captures from the included GBA games. Collect a cartridge and raise the Field Player to play. No extra emulators run in the street.
+The five sculpted machines show title captures while idle. At play time the camera moves up to the glass and the same GBA emulator used by the Field Player takes over. Only one game runs at a time.
 
-The workshop adds six Hunyuan3D-2mv models. Four views condition each reconstruction and six project onto the reduced Blender mesh. The cabinet electronics, moving dials, candy reels and iris live in `cabinet-workshop.js`. The jelly bell, one shared arm mesh and the moth body are separate assets. `living-cultures.js` binds each arm to its own eleven bones and flexes four hinged wing surfaces. The original models remain available while assets load and on a failed request. All workshop assets load by proximity.
+The workshop uses nine Hunyuan3D-2mv models. Four views condition each reconstruction and six project onto the reduced Blender mesh. The cabinet electronics, moving dials, candy reels and iris live in `cabinet-workshop.js`. The jelly bell, one shared arm mesh, the moth body and the crab shell are separate assets. `living-cultures.js` binds each arm to its own eleven bones and flexes four hinged wing surfaces. It also drives eight legs and two pincers on the Badge Crab, and builds the orbiting Spare Moon. The original models remain available while assets load and on a failed request. All workshop assets load by proximity.
 
-Run `node tools/check-workshop.cjs` with Playwright available alongside the neighborhood check. It exercises the three screens, both rigs, reduced-motion behavior, and a sample of tip and stalk positions during scans. The optional first argument is the local site root URL, including the trailing slash.
+Run `node tools/check-workshop.cjs` with Playwright available alongside the neighborhood check. It exercises the five screens, the creature rigs, reduced motion, scans and the dock starter. Run `node tools/check-cabinet.cjs` to play a real game, check cancellation, collect the prize, resume and replay. The optional first argument is the local site root URL, including the trailing slash.
 
 ### Earning games
 
 - Walk up to the front of a cabinet. If a white pointer is moving, press E, the on-screen prompt or Cross/A while it passes through green. Gold lights on the machine change to green as you finish the sequence. For Gongfrog, open Express, then strike the gong.
 - For floor routes, walk over the glowing numbered switches in order. Wrong turns are free. Garden Song repeats its opening note. Swamp Rocket gives you eleven seconds from the first buoy. Step away and back onto the first buoy to retry after a timeout.
-- The cabinet presents the actual cartridge. Interact once more to take it. A selected cartridge travels with you. Discovery and shelf storage persist on this browser and origin. Unfinished challenges and unclaimed rewards last until reload.
-- Landfill, ZONK and Kingfisher retain their interiors and pickup rules. The flat game shelf still gives immediate access to all 20 games.
+- Choose **Play** at the unlocked cabinet. Once **Exit to collect** appears, leave with Escape, R3 or **Exit cabinet** to receive the game’s 3D cartridge. Backing out during startup leaves the machine unlocked for another try. Unfinished challenges and unclaimed unlocks last until reload.
+- Press H to resume on the Field Player. Your collection and shelf storage persist in this browser on this origin. Collected games allow free cabinet replays.
+- Landfill, ZONK and Kingfisher have tabletop cabinets at the ends of their interior routes. The flat game shelf still gives immediate access to all 20 games.
 
 ### Extending the plan
 
 - `district-layout.js` defines horizontal decks, inclined paths, return points and the four interior thresholds. Coordinates are metres with +Z south. Connect rectangles at shared edges with equal floor heights. Both the renderer and collision interpolate the two elevations.
 - `district-architecture.js` builds the deck surfaces, boundaries, lights and residents. `market.js`, `trashland.js` and `works.js` dress each zone. `street-kit.js` combines static geometry into local batches. Register solid props with block() and moving subtrees with animate().
-- `street-games.js` assigns each cabinet a catalog ID, position, orientation in quarter-turns, task, dialogue and either meter centres or a path of switch coordinates. The optional last number sets a time limit. New minigames can use the same unlock, take and inspect path. `field-map.js` reads the live layout and collection.
-- Add an optional stop to `excursions` in `district-layout.js` to populate the map and travel list. The buildings and props in `night-life.js`, `tidal-islands.js` and `organs.js` can be extended independently. Model the cabinet ornament in `machine-shop.js`. The base cabinet and reward system stay shared.
+- `street-games.js` assigns each cabinet a catalog ID, position, orientation in quarter-turns, task, dialogue and either meter centres or a path of switch coordinates. The optional last number sets a time limit. New minigames can use the same unlock, play and collect path. `field-map.js` reads the live layout and collection.
+- Add an optional stop to `excursions` in `district-layout.js` to populate the map and travel list. The buildings and props in `facades.js`, `slipway.js`, `night-life.js`, `tidal-islands.js` and `organs.js` can be extended independently. Model the cabinet ornament in `machine-shop.js`. The base cabinet and reward system stay shared.
 - For new tanks add a ledger entry and its unit-sized creature to `specimens.js`, then place a tank at the end of the list in `organs.js`. Scan plates and animation use the tank transform. Run `node tools/check-neighborhood.cjs` with Playwright installed, a local preview running and CHROME_BIN set if using system Chrome. The check covers floor joins, ramp centers, scan positions, fast travel, challenges and walkable area.
 - Existing save identifiers and the museum-v1 emulator bridge remain stable for returning players. Changing the host, port or site prefix gives the preview a separate local collection.
 
 ## Landfill Coastal Sorting Works
 
-Enter from Print Row by the crane, pick Landfill on the map, or open `./arcade/?room=landfill` from the site root. The 24 × 42 metre yard has three independently timed chutes under an 11 metre gantry. Blue lanes are clear, amber signals a coming change, and a red lane sends visitors back to the safe side of the sorting floor. Follow the ramp to the coast to meet the cook and collect Landfill for the portable player.
+Enter from Print Row by the crane, pick Landfill on the map, or open `./arcade/?room=landfill` from the site root. The 24 × 42 metre yard has three independently timed chutes under an 11 metre gantry. Blue lanes are clear, amber signals a coming change, and a red lane sends visitors back to the safe side of the sorting floor. Follow the ramp to the coast to meet the cook and play the Landfill cabinet.
 
 `landfill-layout.js` defines the yard in metres and is shared by the browser and the Chisel capture tool. Run `node tools/capture-landfill.cjs <output-dir>` with Node 22+ and Playwright installed. Set `CHROME_BIN` for a system Chrome or install a Playwright Chromium build. The tool writes six 1280 × 720 grayscale 16-bit log-depth PNGs and `cameras.json` with the pinhole poses. Empty pixels are zero. Upload the PNGs with the World Labs CLI, pass the matching camera and PNG asset ID with `zMin` and `zMax` in each `targetFrames` entry, and run `atlasChisel` with `returnDepth: true` to obtain aligned photographs and estimated depth. [Chisel depth-guided generation](https://docs.atlas.worldlabs.ai/depth-guided-generation)
 

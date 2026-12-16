@@ -1,4 +1,4 @@
-import {cellAt} from './district-layout.js?v=workshop1';
+import {cellAt} from './district-layout.js?v=ship1';
 
 // Four reclaimed islands. Electrical waste goes back to work.
 export function tidalIslands(k,neighbor,street){

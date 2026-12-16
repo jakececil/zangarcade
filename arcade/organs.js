@@ -1,4 +1,4 @@
-import {districts} from './district-layout.js?v=workshop1';
+import {districts} from './district-layout.js?v=ship1';
 
 // Branching organs around the old pump. The deepest route is a closed loop.
 export function organs(k,neighbor,street,tank){
@@ -29,10 +29,19 @@ export function organs(k,neighbor,street,tank){
    for(let j=0;j<n;j++){
      const z=v*((j+.5)/n-.5),x=u*.5;
      for(const s of [-1,1]){
+       // Each rib has a ceiling socket, even over a cross-passage.
+       const foot=s*(x-.112);
+       cyl(p,foot,6.37,z,.145,6.276,flesh,10);
+       cyl(p,foot,3.232,z,.324,.472,ink,12);
+       cyl(p,foot,3.154,z,.332,.069,'!'+color,12);
+       line(p,[0,6.38,z],[foot,3.44,z],.044,flesh);
        const points=[[s*(x-.05),3.18,z],[s*(x-.22),4.67,z],[s*x*.63,6.24,z+.17],[0,6.51,z]];
        tube(p,points,.27,brass,9);
        tube(p,points.map(([a,b,c])=>[a,b-.24,c]),.034,'!'+color,9);
      }
+     cyl(p,0,8,z,.29,3.17,ink,12);
+     cyl(p,0,9.318,z,.597,.285,brass,16);
+     for(const s of [-1,1])line(p,[s*.863,6.494,z],[s*.92,7.387,z],.127,brass);
      ball(p,0,6.21,z,.46,.61,.46,ink);ball(p,0,5.85,z,.32,.44,.32,'!'+color);
      if(j%2===0)light(p.position.x+(wide?z:0),d.north+4.34,p.position.z+(wide?0:z),color,19,8);
    }
@@ -42,7 +51,7 @@ export function organs(k,neighbor,street,tank){
    box(p,0,3.72,0,w,1.17,.17,ink);
    for(const a of [-1,1]){
      sign(p,0,3.72,.101*a,w-.076,1.09,s,ink,c,sub,a===1?0:P);
-     line(p,[a*w*.38,4,0],[a*w*.38,6.94,0],.064,brass);
+     line(p,[a*w*.38,4,0],[a*w*.38,9.63,0],.064,brass);
    }
    light(x,y+3,z,c,11,6);
  }

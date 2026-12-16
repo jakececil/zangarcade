@@ -1,4 +1,5 @@
 // Walk-through establishments in ZANG's outer blocks.
+import {hotel,exchange,bottleHouse} from './facades.js?v=ship1';
 export function nightLife(k,neighbor,street){
  const {group,root,sign,box,hoop,cyl,tube,ball,line,glow,pool,block,skin,light,animate,picture,roll}=k;
  const P=Math.PI,ink='#191932',cream='#ffecce',orange='#ff8548',aqua='#55ffed',lilac='#bb8bff',fuchsia='#ff4083',gold='#ffca53';
@@ -6,12 +7,25 @@ export function nightLife(k,neighbor,street){
  const lit=c=>'!'+c;
  function canopy(x,z,w,d,h,tone){
    const p=group(x,0,z);
+   for(const s of [-1,1])for(const a of [-1,1]){
+     const dx=s*(w/2-.29),dz=a*(d/2-.28);
+     box(p,dx,h*.5,dz,.372,h,.399,ink);
+     block(x+dx,z+dz,.381,.417);
+     box(p,dx,.43,dz,.473,.867,.483,'#ac7369');
+     line(p,[dx,h-1.62,dz],[dx-s*1.45,h-.13,dz],.115,ink,6);
+     line(p,[dx,h-1.76,dz],[dx,h-.13,dz-a*1.43],.125,ink,6);
+     box(p,dx,h-1.68,dz,.421,.093,.451,lit(tone));
+   }
    box(p,0,h,0,w,.38,d,'~#4e344c');
    for(const s of [-1,1])box(p,0,h-.12,s*d/2,w,.16,.15,lit(tone));
    for(let i=1;i<w;i+=2.45)box(p,i-w/2,h-.23,0,.135,.1,d*.88,lit(cream));
    return p;
  }
  function tower(x,z,w,d,h,t){
+   if(x===-52||x===68){
+     exchange(k,x,z,x===68?7:w,x===68?4:d,h,x===68?-P/2:0);
+     return;
+   }
    const p=group(x,0,z);
    box(p,0,h/2,0,w,h,d,ink);block(x,z,w+.4,d+.4);pool(p,0,0,0,w*1.8,d*1.8);
    for(let i=0;i<4;i++){
@@ -30,7 +44,10 @@ export function nightLife(k,neighbor,street){
    sign(p,0,3.91,.18,w,1.29,title,ink,color,sub);
    sign(p,0,3.91,-.18,w,1.29,title,ink,color,sub,P);
    for(const s of [-1,1]){
-     box(p,s*w*.49,2.22,0,.13,4.44,.26,lit(color));
+     box(p,s*w*.49,2.25,0,.255,4.5,.312,ink);
+     box(p,s*w*.49,2.22,0,.072,4.44,.335,lit(color));
+     box(p,s*w*.49,.35,0,.336,.707,.456,'#99504a');
+     line(p,[s*w*.49,2.48,0],[s*w*.33,3.38,0],.079,ink);
      block(x+Math.cos(yaw)*s*w*.49,z-Math.sin(yaw)*s*w*.49,.14,.14);
    }
    light(x,3,z,color,12);pool(p,0,0,0,w,4,color,.31,true);
@@ -52,10 +69,11 @@ export function nightLife(k,neighbor,street){
  }
  for(const [x,z] of [[-58,18.82],[66,13.82]])arch(x,z,P,'GUT PUNCH',x<0?'MOLT WARD':'RESPIRATION',aqua,5.86);
  for(const [x,z,yaw,caption] of [[-43.3,-10,-P/2,'ENAMEL MARKET'],[44.15,-9,P/2,'ENAMEL MARKET'],[-48.5,10,-P/2,'POST OFFICE'],[57.8,5,-P/2,'STEAM CLUB']])
-   sign(root,x,3.73,z,4.9,.83,caption,ink,gold,'',yaw);
+   arch(x,z,yaw,caption,'PEDESTRIAN LANE',gold,4.18);
  // The west arcade. Washing drums have rotating windows and actual loose socks.
  canopy(-55,.5,14,11,5.4,aqua);arch(-55,-4.82,P,'SPIN  ×  24','RESIDENTS WASH FREE   /   DRYING AUCTION AT 01',gold,8);
- poster(root,-55,3.58,-9.46,3.42,'spin');
+ bottleHouse(k,street);
+ street.resident(-52,1.53,-9.27,'Civic Exchange','Your application for a quiet hour came in fourth. Try again at 4 am.','Check ');
  for(const side of [-1,1]){
    const p=group(-55+side*5.87,0,.5,-side*P/2);
    for(let j=-2;j<=2;j++){
@@ -73,6 +91,8 @@ export function nightLife(k,neighbor,street){
      for(let b=0;b<4;b++)ball(p,x-.54+b*.128,2,.862,.046,.06,.04,lit([fuchsia,cream,aqua,gold][b]));
      sign(p,x+.436,2,.846,.58,.18,'00:01',ink,aqua);
    }
+   box(p,0,2.84,.311,8.98,.937,.207,ink);
+   for(const x of [-3.72,3.72])cyl(p,x,3.673,.09,.064,3.457,ink);
    sign(p,0,2.85,.42,8.97,.84,side<0?'LAST WASH   /   24:59':'EVERY SINGLE SOCK HAS A MATCH',gold,ink);
    poster(p,0,2.09,-.59,1.55,'spin');
    light(-55+side*3.7,2,.5,side<0?orange:aqua,14);
@@ -81,12 +101,15 @@ export function nightLife(k,neighbor,street){
  street.resident(-50.13,1.53,2.38,'Drum 08','Your shirt is currently third. Tumble again to enter the finals.','Check ');
  // Screening room and solitary post office.
  canopy(-74.5,-11,9,10,5,lilac);
- poster(root,-78.95,2.57,-11,4.6,'nap',P/2);
+ box(root,-78.982,2.444,-11,.126,4.89,5.067,ink);
+ poster(root,-78.89,2.57,-11,4.6,'nap',P/2);
  for(const z of [-13,-11,-9]){
    const x=-73.6; block(x,z,1.3,1.56);
    box(root,x,.56,z,1.33,.86,1.5,'~#b32664');box(root,x+.56,1.06,z,.24,1.7,1.51,ink);
  }
  neighbor(-76,-13,1,'Ush','Your screening starts as soon as the other customer goes home.',lilac);
+ box(root,-44,3.42,3.543,4.51,1.31,.19,ink);
+ for(const x of [-45.86,-42.14]){box(root,x,1.742,3.536,.156,3.51,.2,ink);block(x,3.536,.16,.2)}
  sign(root,-44,3.42,3.44,4.4,1.14,'MAIL',ink,aqua,'DELIVERY ATTEMPT   /   003',P);
  for(let i=0;i<7;i++){
    const x=-47.21+i*1.71;
@@ -101,21 +124,7 @@ export function nightLife(k,neighbor,street){
  // Capsule beds, facing an eight-minute clock.
  canopy(-59,12.5,22,13,6.2,lilac);
  arch(-55,6.52,0,'8 MIN HOTEL','LATE CHECKOUT AT 00:09',lilac,7);
- for(const side of [-1,1]){
-   const p=group(-59+side*8,0,12,-side*P/2);
-   for(let i=-1;i<=1;i++)for(let j=0;j<=1;j++){
-     const x=i*3.45,y=1.22+j*2.32;
-     box(p,x,y,0,3.42,2.28,3,'~#504788');
-     box(p,x,y,1.51,3.16,2.07,.06,ink);
-     box(p,x,y-.72,1.64,3.04,.27,.33,cream);
-     ball(p,x-.84,y-.43,1.58,.58,.2,.18,'#e8a4bf');
-     for(let m=-1;m<=1;m++)box(p,x+m*.22+.96,y,1.64,.213,1.95,.15,'#8c66be');
-     box(p,x,y+.92,1.68,2.9,.07,.1,lit(lilac));
-     block(-59+side*8,12+side*x,3.5,3.45);
-   }
-   light(-59+side*4,3,12,lilac,23,8);
- }
- poster(root,-62.7,3.02,6.08,4.68,'nap');
+ hotel(k,street);
  neighbor(-60,9.15,.3,'Tock','You slept through the complimentary breakfast. It lasted eight seconds.',lilac,false);
  poster(root,-77.93,2.4,12,4.6,'fizz',P/2);
  // Neon fruit-bearing trees. Every branch doubles as a street lamp.
@@ -160,6 +169,8 @@ export function nightLife(k,neighbor,street){
    tube(root,[[x,0,-.8],[x,3.14,-.8],[x,3.93,.37],[x,3.6,1.08]],.18,'#b57159',12);
    hoop(root,x,3.57,1.08,.28,.076,lit(gold),true);
  }
+ for(const x of [62,70])cyl(root,x,5.352,.81,.071,2.073,cream);
+ box(root,66,4.51,.8,9.842,1.784,.23,ink);
  sign(root,66,4.51,.92,9.67,1.58,'STEAM CLUB',ink,gold,'RECLAIMED HEAT    •    SOURCE CLASSIFIED');
  neighbor(68.75,8.54,-.73,'Flannel','The bubbles come up in alphabetical order. I reported it. They called it a feature.',aqua,false);
 }

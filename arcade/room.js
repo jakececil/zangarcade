@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import { createFieldPlayerControls } from './field-player-controls.js?v=294a7615efd7';
-import { museumGeometry } from './museum-geometry.js?v=workshop1';
-import { arrivals, canWalkDistrict, cellAt, crossingPortal, levelAt } from './district-layout.js?v=workshop1';
+import { museumGeometry } from './museum-geometry.js?v=ship1';
+import { arrivals, canWalkDistrict, cellAt, crossingPortal, levelAt } from './district-layout.js?v=ship1';
 import { HOME, buildGuts, mazeWalls, roomProfile } from './guts.js?v=apartment1';
 import { apartmentBlockers, seatEye, seatTarget, shelf, tvScreen } from './apartment.js?v=1';
 import { loadCartridgeAsset } from './cartridge-assets.js';
@@ -83,6 +83,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   let worldFrames = 0;
   let frozenWorld;
   let lastScreenRect = null;
+  let cabinet;
   let inspectionReflections;
   let externalMove = { x: 0, z: 0 };
   const keys = new Set();
@@ -337,11 +338,21 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     parts.label.needsUpdate = true;
   }
 
-  const displayCart = cartridgeModel(pedestal, .65);
-  displayCart.model.visible = false;
-  displayCart.model.position.set(0, 1.20, 0);
-  displayCart.model.rotation.set(-.22, .21, -.08);
-  displayCart.model.scale.setScalar(1.6);
+  // Tabletop cabinets at the ends of the three interior routes.
+  const cabinetSkin = material('#234e54', {roughness:.46,metalness:.31});
+  const terminalArt = paper();
+  box(.747,.611,.394,cabinetSkin,pedestal,0,1.386,-.024);
+  box(.693,.474,.085,black,pedestal,0,1.406,.194);
+  plane(.601,.401,terminalArt,pedestal,0,1.406,.241);
+  box(.768,.101,.36,darkMetal,pedestal,0,1.102,.235);
+  for (let i = 0; i < 3; i++) cylinder(.036,.041,i===1?amber:lime,pedestal,.045+i*.094,1.167,.344);
+  cylinder(.012,.114,metal,pedestal,-.186,1.197,.344);
+  cylinder(.042,.057,amber,pedestal,-.186,1.259,.344);
+  box(.761,.06,.447,darkMetal,pedestal,0,1.706,.006);
+  box(.585,.019,.018,amber,pedestal,0,1.661,.181);
+  const delivery = cartridgeModel(camera);
+  delivery.model.visible=false;
+  delivery.model.traverse(part=>part.layers.set(1));
   const carriedCart = cartridgeModel(camera);
   const cartridge = carriedCart.model;
   cartridge.visible = false;
@@ -402,7 +413,6 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     boxed = shelved;
     canStore = [...found].some(id => !boxed.has(id));
     guts.setShelf(boxed);
-    displayCart.model.visible = Boolean(currentGame && currentGame !== HOME && !found.has(currentGame.id));
     updateTarget();
   }
 
@@ -439,7 +449,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     guts.maze.visible = game?.id === 'zonk';
     museum.installation.visible = Boolean(game && game !== HOME && !sortingYard);
     pedestal.visible = Boolean(game && game !== HOME);
-    displayCart.model.visible = pedestal.visible && !found.has(game.id);
+    delivery.model.visible=false;
     grateObjects.visible = game?.id === 'kingfisher';
     grateLight.visible = grateObjects.visible;
     if (game) {
@@ -447,10 +457,12 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
       museum.installation.scale.set(profile.width / 6.5, 1, profile.depth / 7.7);
       if (game !== HOME) {
         if (!sortingYard) museum.setExhibit(game);
-        skinCartridge(displayCart, game);
+        terminalArt.map = texture('../'+game.cartLabel);
+        terminalArt.needsUpdate=true;
+        cabinetSkin.color.set(game.shellColors.plastic);
         const height = sortingYard ? landfillLevel(profile.cart[1]) : 0;
         pedestal.position.set(profile.cart[0], height, profile.cart[1]);
-        CART_HOME.set(profile.cart[0], height + 1.20, profile.cart[1]);
+        CART_HOME.set(profile.cart[0], height + 1.407, profile.cart[1]);
       }
       wall.color.set(game.shellColors?.plastic || '#c08e74').lerp(new THREE.Color('#686567'), .52);
       roomLight.color.set(game.shellColors?.top || '#f6be92');
@@ -485,6 +497,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   }
 
   function updateCamera() {
+    if(cabinet)return;
     const district = !currentGame ? cellAt(camera.position.x,camera.position.z) : null;
     if (district) camera.position.y = levelAt(district,camera.position.z)+1.62;
     if (currentGame?.id === 'landfill') camera.position.y = landfillLevel(camera.position.z) + 1.62;
@@ -526,8 +539,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     if (currentGame?.id === 'zonk') candidates.push({ id: 'guide', point: new THREE.Vector3(-3.75, .94, 3.15), label: 'Talk to the maze keeper' });
     if (currentGame?.id === 'landfill') candidates.push({ id: 'food-truck', point: new THREE.Vector3(...serviceWindow), label: 'Talk to the cook' });
     if (currentGame?.id === 'kingfisher') candidates.push({ id: 'grate', point: GRATE_HOME, label: grateOpen ? 'Inspect open grate' : 'Inspect locked grate' });
-    if (displayCart.model.visible) candidates.push({ id: 'cart', point: CART_HOME, label: `Pick up ${currentGame.title}` });
-    else if (pedestal.visible && currentGame.cartridgeModel) candidates.push({ id: 'inspect-cart', point: CART_HOME, label: `Inspect ${currentGame.title}` });
+    if (pedestal.visible) candidates.push({ id: 'cart', point: CART_HOME, label: `Play ${currentGame.title}` });
     let selected = null;
     let score = -Infinity;
     for (const item of candidates) {
@@ -573,6 +585,72 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     }
     if (canStand(nextX, camera.position.z)) camera.position.x = nextX;
     if (canStand(camera.position.x, nextZ)) camera.position.z = nextZ;
+  }
+
+  // Move the actual room camera to the local normal of the CRT. Keep the
+  // emulator in one iframe so controls and battery storage survive the handoff.
+  function frameCabinet(mix){
+    const c=cabinet;
+    c.mix=mix;
+    const view=canvas.getBoundingClientRect();
+    const touch=matchMedia('(pointer:coarse)').matches;
+    const short=view.height<550;
+    const screenWidth=Math.floor(Math.min(view.width*(short&&touch ? .55 : .865),
+      view.height*(short ? .96 : 1.018)));
+    const distance=c.width*view.height/(2*screenWidth*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+    camera.position.copy(c.from).lerp(c.center.clone().addScaledVector(c.normal,distance),mix);
+    camera.quaternion.copy(c.rotation).slerp(c.facing,mix);
+    camera.updateMatrixWorld();
+    if(mix===1){
+      const height=screenWidth/1.5;
+      lastScreenRect={left:view.left+(view.width-screenWidth)/2,top:view.top+(view.height-height)/2,width:screenWidth,height};
+      onScreenRect(lastScreenRect);
+    }
+  }
+
+  async function enterCabinet(game){
+    const site=museum.street.sites.find(s=>s.id===game.id);
+    const base=site?.p??pedestal;
+    const glass=site ? (site.glass??[1.61,.476,.845,.566,0]) : [1.406,.244,.601,.401,0];
+    const [y,z,w,h,angle]=glass;
+    const facing=base.getWorldQuaternion(new THREE.Quaternion())
+      .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),angle));
+    delivery.model.visible=false;
+    transitioning=true;
+    if(site)site.bezel.visible=!site.glass;
+    cabinet={id:game.id,site,center:base.localToWorld(new THREE.Vector3(0,y,z+.012)),mix:0,
+      facing,normal:new THREE.Vector3(0,0,1).applyQuaternion(facing),width:Math.max(w,1.5*h),
+      from:camera.position.clone(),rotation:camera.quaternion.clone()};
+    await tween(370,frameCabinet);
+    // Fetch the prize while the player is at the controls, especially on slow connections.
+    skinCartridge(delivery,game);
+    transitioning=false;
+  }
+  async function leaveCabinet(){
+    transitioning=true;
+    await tween(328,t=>frameCabinet(1-t));
+    if(cabinet.site)cabinet.site.bezel.visible=false;
+    cabinet=undefined;
+    lastScreenRect=null;
+    transitioning=false;
+    updateCamera();
+    requestRender();
+  }
+  function deliverCartridge(game){
+    skinCartridge(delivery,game);
+    const prize=delivery.model;
+    prize.visible=true;
+    const compact=camera.aspect<.77;
+    tween(2510,t=>{
+      if(!inputEnabled||docked||inspecting||cabinet||carriedGame!==game||t===1){
+        prize.visible=false;return;
+      }
+      const out=Math.max(0,(t-.8)/.2);
+      const lift=Math.min(1,t*10);
+      prize.scale.setScalar((compact ? .87 : 1.27)*(.37+.63*lift));
+      prize.position.set(.34*out,-.057-.22*(1-lift)-.53*out,-.867+.089*lift);
+      prize.rotation.set(-.12,.37-.72*t+(1-lift)*2.6,.125-.41*out);
+    });
   }
 
   function emitScreenRect() {
@@ -701,7 +779,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     scene.background = background;
     renderedFrames++;
     if (docked) emitScreenRect();
-    if ((!docked && !inspecting && !walkPose) || tweens.size || drumDelay === 0 || spinning || controlsMoving) requestRender();
+    if ((!docked && !inspecting && !walkPose && !cabinet) || tweens.size || drumDelay === 0 || spinning || controlsMoving) requestRender();
     else if (Number.isFinite(drumDelay)) inspectionShuffleTimer = window.setTimeout(requestRender, drumDelay);
   }
 
@@ -995,6 +1073,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
     camera.updateProjectionMatrix();
     if (frozenWorld) frozenWorld.valid = false;
     if (docked) handheld.position.copy(dockPose());
+    if (cabinet) frameCabinet(cabinet.mix);
     if (inspecting) inspectionPose();
     if (tvFocused && !transitioning) camera.position.copy(televisionPose().position);
     requestRender();
@@ -1106,6 +1185,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
   return {
     setCartState,
     useStreet: museum.street.use,
+    enterCabinet, leaveCabinet, deliverCartridge,
     mapData(){
       return {doors:museum.doors, sites:museum.street.sites, blocks:museum.blocks,
         camera:{x:camera.position.x,z:camera.position.z,yaw}, location:currentGame?.id||'corridor'};
@@ -1182,7 +1262,7 @@ export async function createRoom({ canvas, games, onInteract = () => {}, onTarge
       const lane = sortingYard?.signal(camera.position.x);
       const scenery = sortingYard?.scenery;
       const handheldFeedback = docked ? { controls: fieldControls?.readPose(), display: [...screenEdges] } : undefined;
-      return { cartState, street: !currentGame ? museum.street.status() : null, location: currentGame?.id || 'corridor', area, carried: carriedGame?.id, dimensions: currentGame ? [profile.width, profile.height, profile.depth] : null, docked, inputEnabled, grateOpen, transitioning, target, renderedFrames, worldFrames, screenRect: lastScreenRect, handheldFeedback, lane, scenery, camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw, pitch } };
+      return { cartState, cabinet:cabinet?.id, delivering:delivery.model.visible, street: !currentGame ? museum.street.status() : null, location: currentGame?.id || 'corridor', area, carried: carriedGame?.id, dimensions: currentGame ? [profile.width, profile.height, profile.depth] : null, docked, inputEnabled, grateOpen, transitioning, target, renderedFrames, worldFrames, screenRect: lastScreenRect, handheldFeedback, lane, scenery, camera: { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw, pitch } };
     },
     dispose() {
       disposed = true;
